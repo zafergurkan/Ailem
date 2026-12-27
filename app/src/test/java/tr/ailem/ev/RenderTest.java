@@ -116,7 +116,7 @@ public class RenderTest{
     slider.setProgress(150);
     dlg.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
     LauncherTest.advance(500);
-    
+
     ((android.widget.EditText)LauncherTest.find(a,"Ekranda görünecek ad")).setText("Deneme");
     ((android.widget.EditText)LauncherTest.find(a,"Telefon numarası")).setText(LauncherTest.tel);
     LauncherTest.tap(a,"Kaydet");
@@ -160,5 +160,29 @@ public class RenderTest{
     ((android.widget.EditText)LauncherTest.find(a,"PIN’i tekrar girin")).setText("8652");
     LauncherTest.tap(a,"PIN’i kaydet");LauncherTest.waitFor(a,"Favoriler ve gruplar");
     draw(a.root,"panel17");LauncherTest.tap(a,"Favoriler ve gruplar");draw(a.root,"admin17");ac.pause().stop().destroy();
+ }
+ @Test public void eightInGroup()throws Exception{
+    var app=RuntimeEnvironment.getApplication();
+    app.getSharedPreferences("display",0).edit().putBoolean("grouped",true).commit();
+    var ctl=Robolectric.buildActivity(MainActivity.class).setup(); MainActivity m=ctl.get();
+    m.store.resize(m.store.pages(false)[0],8);
+    String[] names={"Deniz","Ece","Mert","Defne","Ali Can","Zeynep Su","Kerem","Elif"};
+    for(int i=0;i<8;i++)m.store.save(new Directory.Person(i,names[i],LauncherTest.tel,null,0,.5f,.5f,Family.GRANDCHILD));
+    ctl.pause().resume();LauncherTest.tap(m,"Torunlarım");
+    Assert.assertNull(LauncherTest.lookup(m.root,"İleri →"));
+    for(int h:new int[]{721,512}){
+        render(m.root,"eight18-"+h,h==512?320:360,h);
+        int[] nav=new int[2];LauncherTest.find(m,"Ana sayfa").getLocationInWindow(nav);
+        for(String label:names){
+            View name=LauncherTest.find(m,label);int[] xy=new int[2];name.getLocationInWindow(xy);
+            Assert.assertTrue(name.getHeight()>0&&xy[1]>=0&&xy[1]+name.getHeight()<=nav[1]);
+        }
+    }
+    m.store.add(2);m.store.save(new Directory.Person(8,"Ozan",LauncherTest.tel,null,0,.5f,.5f,Family.GRANDCHILD));
+    m.store.save(new Directory.Person(0,names[0],LauncherTest.tel,sample(25,166),0,.5f,.5f,Family.GRANDCHILD));
+    ctl.pause().resume();LauncherTest.advance(750);LauncherTest.tap(m,"Torunlarım");
+    render(m.root,"nine18",360,721);
+    Assert.assertEquals(LauncherTest.find(m,"Ana sayfa").getHeight(),LauncherTest.find(m,"İleri →").getHeight());
+    ctl.pause().stop().destroy();
  }
 }

@@ -188,7 +188,7 @@ public final class AdminActivity extends Base {
             space(panel,9);
         }
         heading("Aile grupları",22,YELLOW);
-        help("Hazır gruplar yakınlığa göre oluşur. İsimlerini değiştirebilirsiniz. Özel gruplara aynı kişiyi de ekleyebilirsiniz. Boş gruplar ana ekranda görünmez.");
+        help("Hazır gruplar yakınlığa göre oluşur. İsimlerini değiştirebilirsiniz. Özel gruplara aynı kişiyi de ekleyebilirsiniz. Sayfa başına kişi sayısını değiştirmek için gruba dokunun. Boş gruplar ana ekranda görünmez.");
         action("+ Grup oluştur",YELLOW,v->circleName(null));
         for(Directory.Circle group:store.circles(false)){
             TextView item=button(group.title+"  ·  "+group.count+" kişi  ›",group.color(),group.ink(),21,v->groupMenu(group));
@@ -236,16 +236,35 @@ public final class AdminActivity extends Base {
     }
     private void groupMenu(Directory.Circle group){
         int id=generation;
-        String[] choices=group.id<=4?new String[]{"Kişileri göster","Adını değiştir"}:
-            new String[]{"Kişileri seç","Adını değiştir","Grubu sil"};
+        String capacity="Sayfa başına kişi sayısı · "+MainActivity.groupSize(this,group.id);
+        String[] choices=group.id<=4?new String[]{"Kişileri göster","Adını değiştir",capacity}:
+            new String[]{"Kişileri seç","Adını değiştir",capacity,"Grubu sil"};
         new AlertDialog.Builder(this).setTitle(group.title).setItems(choices,(d,k)->{
             if(!validMenu(id))return;
             if(k==0)members(group);
             else if(k==1)circleName(group);
+            else if(k==2)chooseGroupSize(group);
             else new AlertDialog.Builder(this).setTitle(group.title+" silinsin mi?")
                 .setMessage("Sadece grup silinir. Kişiler kayıtlı kalır.").setNegativeButton("Vazgeç",null)
-                .setPositiveButton("Sil",(dialog,x)->{if(validMenu(id)){store.removeCircle(group.id);manage();}}).show();
+                .setPositiveButton("Sil",(dialog,x)->{if(validMenu(id)){store.removeCircle(group.id);getSharedPreferences("display",0).edit().remove("groupSize."+group.id).apply();manage();}}).show();
         }).setNegativeButton("Vazgeç",null).show();
+    }
+    private void chooseGroupSize(Directory.Circle group){
+        int id=generation,selected=-1;
+        int current=MainActivity.groupSize(this,group.id);
+        String[] items=new String[Directory.SIZES.length];
+        for(int i=0;i<items.length;i++){
+            items[i]=Directory.SIZES[i]+" kişi";
+            if(current==Directory.SIZES[i])selected=i;
+        }
+        new AlertDialog.Builder(this).setTitle(group.title+" · Sayfa başına kişi sayısı")
+            .setSingleChoiceItems(items,selected,(dialog,i)->{
+                if(validMenu(id)){
+                    getSharedPreferences("display",0).edit().putInt("groupSize."+group.id,Directory.SIZES[i]).apply();
+                    note(group.title+" · Sayfa başına "+items[i]);
+                }
+                dialog.dismiss();
+            }).setNegativeButton("Vazgeç",null).show();
     }
     private void members(Directory.Circle group){
         int id=generation;
@@ -297,7 +316,7 @@ public final class AdminActivity extends Base {
         Directory.Page[] all=store.pages(false);
         int total=0;for(Directory.Page page:all)total+=page.used;
         heading("Ekranlar  •  "+total+" kişi",22,YELLOW);
-        help("Kişi eklemek için bir ekran seçin. Gruplu görünümde kişiler yakınlıklarına göre gruplara da eklenir.");
+        help("Kişi eklemek için bir ekran seçin. Grup başına kişi sayısını Favoriler ve gruplar bölümünden ayarlayın.");
         action("+ Ekran ekle",WHITE,v->newPage());
         for(int i=0;i<all.length;i++){
             Directory.Page p=all[i];

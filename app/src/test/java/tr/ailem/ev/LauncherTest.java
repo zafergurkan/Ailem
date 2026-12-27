@@ -344,7 +344,7 @@ public class LauncherTest {
     db.close();
     var ctl=Robolectric.buildActivity(MainActivity.class).setup();MainActivity m=ctl.get();ctl.windowFocusChanged(true);
     find(m,"Kişi11");tap(m,"Torunlarım");find(m,"Kişi5");advance(710);
-    tap(m,"İleri →");find(m,"Kişi7");advance(710);tap(m,"Kişi7");advance(720);tap(m,"Vazgeç");find(m,"Kişi7");advance(710);
+    assertNull(lookup(m.root,"İleri →"));find(m,"Kişi6");find(m,"Kişi7");advance(710);tap(m,"Kişi7");advance(720);tap(m,"Vazgeç");find(m,"Kişi7");advance(710);
     tap(m,"Ana sayfa");find(m,"Kişi11");advance(710);tap(m,"Çocuklarım");find(m,"Kişi9");
     advance(27000);m.onUserInteraction();advance(5000);find(m,"Kişi9");
     advance(25100);find(m,"Ailem");find(m,"Kişi11");assertEquals(1,m.root.getAlpha(),.01);
@@ -362,7 +362,7 @@ public class LauncherTest {
     }
     db.move(0,db.add(4)*8-8);assertTrue(db.selected(5).contains(8));assertEquals(8,db.favorites(false)[0].slot);
     db.save(new Directory.Person(8,"Pelin",tel,null,0,.5f,.5f,Family.DAUGHTER));
-    assertEquals("Pelin",db.members(5,0)[0].name);assertEquals(8,db.favorites(true)[0].slot);
+    assertEquals("Pelin",db.members(5,0,8)[0].name);assertEquals(8,db.favorites(true)[0].slot);
     db.saveCircle(5,"Pelin’in ailesi");db.removeCircle(6);assertEquals(13,db.circles(true).length);
     var ctl=Robolectric.buildActivity(MainActivity.class).setup();MainActivity m=ctl.get();
     tap(m,"Diğer gruplar ›");advance(710);tap(m,"İleri →");advance(710);
@@ -387,6 +387,26 @@ public class LauncherTest {
         assertEquals("Torunun A22 aranıyor.",Speech.calling(d.get(22)));
     }
  }
+ @Test public void groupPagingUsesSelectedSize(){
+    var app=RuntimeEnvironment.getApplication();
+    var prefs=app.getSharedPreferences("display",0);
+    prefs.edit().putBoolean("grouped",true).commit();
+    var ctl=Robolectric.buildActivity(MainActivity.class).setup(); MainActivity m=ctl.get();
+    m.store.resize(m.store.pages(false)[0],8);m.store.add(8);m.store.add(2);
+    for(int i=0;i<17;i++)m.store.save(new Directory.Person(i,"Üye"+i,tel,null,0,.5f,.5f,Family.GRANDCHILD));
+    ctl.pause().resume();tap(m,"Torunlarım");advance(710);
+    find(m,"Üye7");assertNull(lookup(m.root,"Üye8"));
+    tap(m,"İleri →");advance(710);find(m,"Üye8");find(m,"Üye15");assertNull(lookup(m.root,"Üye7"));
+    tap(m,"İleri →");advance(710);find(m,"Üye16");assertNull(lookup(m.root,"İleri →"));
+    tap(m,"← Geri");advance(710);find(m,"Üye8");tap(m,"Ana sayfa");find(m,"Ailem");
+    for(int size:Directory.SIZES){
+        prefs.edit().putInt("groupSize.3",size).commit();
+        advance(710);tap(m,"Torunlarım");advance(710);
+        find(m,"Üye"+(size-1));assertNull(lookup(m.root,"Üye"+size));
+        tap(m,"İleri →");advance(710);find(m,"Üye"+size);tap(m,"Ana sayfa");
+    }
+    ctl.pause().stop().destroy();
+ }
  @Test public void adminGroups()throws Exception{
     var ctl=Robolectric.buildActivity(AdminActivity.class).setup();AdminActivity a=ctl.get();seed(a.store,4,6);
     ((EditText)find(a,"Yönetici PIN’i")).setText("8652");
@@ -402,7 +422,12 @@ public class LauncherTest {
     d=ShadowAlertDialog.getLatestAlertDialog();
     d.getListView().performItemClick(null,2,2);advance(50);
     d.getButton(-1).performClick();advance(120);
-    find(a,"Komşularım  ·  1 kişi  ›");tap(a,"Bitti");tap(a,"Sayfalı");assertFalse(MainActivity.grouped(a));
+    tap(a,"Komşularım  ·  1 kişi  ›");
+    Shadows.shadowOf(ShadowAlertDialog.getLatestAlertDialog()).clickOnItem(2);advance(120);
+    d=ShadowAlertDialog.getLatestAlertDialog();
+    d.getListView().performItemClick(null,3,3);advance(120);
+    assertEquals(6,MainActivity.groupSize(a,5));assertEquals(8,MainActivity.groupSize(a,3));
+    tap(a,"Bitti");tap(a,"Sayfalı");assertFalse(MainActivity.grouped(a));
     ctl.pause().stop().destroy();
  }
 }

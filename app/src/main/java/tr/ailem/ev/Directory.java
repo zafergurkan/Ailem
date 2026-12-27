@@ -143,8 +143,8 @@ final class Directory extends SQLiteOpenHelper {
         try(Cursor c=getReadableDatabase().rawQuery(sql,null)){while(c.moveToNext())items.add(read(c));}
         return items.toArray(new Person[items.size()]);
     }
-    Person[] members(int id,int offset){
-        return list(SELECT+"WHERE "+filter(id)+" ORDER BY slot LIMIT 6 OFFSET "+offset);
+    Person[] members(int id,int offset,int limit){
+        return list(SELECT+"WHERE "+filter(id)+" ORDER BY slot LIMIT "+limit+" OFFSET "+offset);
     }
     java.util.HashSet<Integer> selected(int id){
         java.util.HashSet<Integer> slots=new java.util.HashSet<>();

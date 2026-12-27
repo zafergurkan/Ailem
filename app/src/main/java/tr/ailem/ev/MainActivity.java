@@ -85,37 +85,51 @@ public final class MainActivity extends Base {
             }
         }
     }
+    static int groupSize(android.content.Context c,int id){
+        int size=c.getSharedPreferences("display",0).getInt("groupSize."+id,8);
+        for(int n:Directory.SIZES)if(size==n)return size;
+        return 8;
+    }
     private void groupPage(int screen){
         boolean small=screen<600;
         int total=more?groups.length-3:circle.count;
-        int start=page*6;
-        int n=Math.min(6,total-start);
-        int cols=n<=1?1:2;
+        int limit=more?6:groupSize(this,circle.id);
+        int start=page*limit;
+        int n=Math.min(limit,total-start);
+        int cols=n==1||limit==2?1:2;
         int rows=(n+cols-1)/cols;
-        Person[] people=more?null:store.members(circle.id,start);
-        boolean paged=total>6;
+        Person[] people=more?null:store.members(circle.id,start,limit);
+        boolean dense=rows==4;
         for(int row=0;row<rows;row++){
-            if(row!=0)space(content,small?6:9);
+            if(row!=0)space(content,dense?5:small?6:9);
             LinearLayout line=row();content.addView(line,tall());
             for(int j=0;j<cols;j++){
                 int index=row*cols+j;
                 if(j!=0)space(line,9);
                 if(index>=n)line.addView(new Space(this),wide());
                 else if(more)groupButton(line,groups[3+start+index]);
-                else card(line,people[index],n==1?1:rows==3||small?6:4,false,small);
+                else{
+                    int count=dense?8:rows==3?6:cols==1?n:small?6:4;
+                    boolean side=small&&count==2&&people[index].image!=null;
+                    card(line,people[index],count,side,small);
+                }
             }
         }
-        if(paged){
-            space(content,small?6:9);
-            LinearLayout nav=row();content.addView(nav,size(W,dp(small?52:66)));
-            if(page>0)nav.addView(button("← Geri",WHITE,BLACK,29,v->navigate(page-1)),wide());
-            if(start+6<total){
-                if(page>0)space(nav,9);
-                nav.addView(button("İleri →",WHITE,BLACK,29,v->navigate(page+1)),wide());
-            }
+        space(content,dense?6:small?7:10);
+        boolean prev=page>0,next=start+n<total;
+        LinearLayout nav=row();
+        content.addView(nav,size(W,dp(small?56:dense?66:78)));
+        int arrow=prev&&next?21:28;
+        if(prev){
+            nav.addView(button("← Geri",WHITE,BLACK,arrow,v->navigate(page-1)),wide());
+            space(nav,6);
         }
-        space(content,small?7:10);
-        content.addView(button("Ana sayfa",YELLOW,BLACK,40,v->backHome()),size(W,dp(small?63:82)));
+        TextView home=button("Ana sayfa",YELLOW,BLACK,prev&&next?23:prev||next?30:40,v->backHome());
+        nav.addView(home,new LinearLayout.LayoutParams(0,W,1.45f));
+        if(next){
+            space(nav,6);
+            nav.addView(button("İleri →",WHITE,BLACK,arrow,v->navigate(page+1)),wide());
+        }
     }
     private boolean locked(){
         android.app.KeyguardManager k=getSystemService(android.app.KeyguardManager.class);

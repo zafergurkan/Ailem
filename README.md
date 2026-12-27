@@ -2,6 +2,10 @@
 
 **Ailem, yaşlıların Android telefonlarında ailelerini ve arkadaşlarını kolayca arayabilmeleri için geliştirilmiş Türkçe bir ana ekran ve telefon uygulamasıdır.** Aramak istediğiniz kişinin fotoğrafına ya da kalın harflerle yazılmış adına dokunmanız yeterli. Rehberde arama yapmanız veya ekranı kaydırmanız gerekmez.
 
+**[Ailem 1.8 APK’yı indir](https://github.com/zafergurkan/Ailem/raw/main/Ailem-1.8.apk)** · Android 6.0 ve üzeri
+
+İndirdiğiniz `Ailem-1.8.apk` dosyasını açın. Ailem 1.7 kuruluysa **Güncelle** seçeneğine dokunun. Kayıtlı kişileri ve ayarları korumak için önceki sürümü kaldırmayın.
+
 ## Yönetici paneli nasıl açılır?
 
 > [!IMPORTANT]
@@ -32,7 +36,7 @@ Bir grubun içindeyseniz alttaki sarı **Ana sayfa** düğmesiyle geri dönün. 
 
 | Ana sayfa | Grup görünümü |
 | --- | --- |
-| <img src="docs/ana-sayfa.png" width="265" alt="Sol üstte Ailem başlığı, altında dört favori ve dört grup"> | <img src="docs/grup.png" width="265" alt="Torunlarım grubundaki altı kişi ve büyük sarı Ana sayfa düğmesi"> |
+| <img src="docs/ana-sayfa.png" width="265" alt="Sol üstte Ailem başlığı, altında dört favori ve dört grup"> | <img src="docs/grup.png" width="265" alt="Torunlarım grubundaki sekiz kişi ve büyük sarı Ana sayfa düğmesi"> |
 
 Görseller temsilidir. Uygulama örnek kişilerle gelmez.
 
@@ -54,6 +58,10 @@ Ana ekran son dokunuştan bir dakika sonra kararır. Tekrar aydınlatmak için b
 
 **Çocuklarım**, **Gelin ve damat**, **Torunlarım** ve **Diğerleri** grupları yakınlık bilgisine göre otomatik oluşur. Hazır grupların adları değiştirilebilir. Boş gruplar gizlenir. Dörtten fazla dolu grup varsa **Diğer gruplar** düğmesi görünür.
 
+**Grupta kaç kişi görünsün?** Her grupta varsayılan olarak bir sayfada en fazla **8 kişi** gösterilir. Örneğin sekiz torun, iki sütun ve dört sıra hâlinde tek ekrana sığar. Altta yalnızca **Ana sayfa** düğmesi kalır. Daha fazla kişi varsa **İleri** ve **Geri** düğmeleri gerektiğinde aynı satırda görünür.
+
+Bir grup için ayrı bir sayı seçmek isterseniz **Yönetici paneli → Favoriler ve gruplar → Torunlarım → Sayfa başına kişi sayısı** yolunu izleyin. 1, 2, 4, 6 veya 8 kişi seçebilirsiniz. Bu ayar grubun üyelerini değiştirmez.
+
 **Sayfalı görünüm** için yönetici panelinde **Sayfalı** seçeneğine dokunun. **+ Ekran ekle** ile her ekran için bağımsız olarak 1, 2, 4, 6 veya 8 kişilik düzen seçin. İki görünüm arasında geçiş yapmak kayıtları silmez.
 
 ## Telefonu ve sesi ayarlama
@@ -74,7 +82,7 @@ Seçilen kişinin adı, numarası ve varsa fotoğrafı uygulamanın yerel verita
 
 ## Geliştirme
 
-Sürüm 1.7, Android 6.0 ve üzeri için hazırlanmıştır. Paket kimliği `tr.ailem.ev`, sürüm kodu 8, minimum API 23, hedef ve derleme API'si 35'tir.
+Sürüm 1.8, Android 6.0 ve üzeri için hazırlanmıştır. Paket kimliği `tr.ailem.ev`, sürüm kodu 9, minimum API 23, hedef ve derleme API'si 35'tir.
 
 ### Android Studio ve Gradle
 
