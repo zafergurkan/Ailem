@@ -441,6 +441,50 @@ public final class AdminActivity extends Base {
         t.setBackground(shape(on?0xff00633c:DARK,WHITE,14));
         t.setContentDescription(t.getText().toString()+(on?". Kapatmak için dokunun.":". Açmak için dokunun."));
     }
+    private void callSettings(){
+        if(!unlocked)return;
+        managing=true;layout("Arama düğmeleri");
+        action("← Yönetici paneli",DARK,v->dashboard());
+        SharedPreferences settings=CallControl.prefs(this);
+        CallControl.Mode mode=CallControl.mode(this);
+        for(CallControl.Mode option:CallControl.Mode.values()){
+            boolean current=option==mode;
+            action((current?"✓  ":"")+option.title,current?YELLOW:DARK,v->{
+                settings.edit().putString("mode",option.name()).apply();callSettings();
+            }).setSelected(current);
+        }
+        if(mode==CallControl.Mode.EASY)help("Aç ve Kapat için bir kez dokunun. Reddet için 1 saniye basılı tutun.");
+        else if(mode==CallControl.Mode.PROTECTED)help("Görüşme düğmelerini 1,5 saniye basılı tutun.");
+        else help("Her işlem için tek dokunuş veya basılı tutma süresi seçin.");
+        boolean extras=CallControl.extras(this);
+        action("Ek düğmeler • "+(extras?"Açık":"Kapalı"),extras?0xff00633c:DARK,v->{
+            settings.edit().putBoolean("extras."+mode.name(),!extras).apply();callSettings();
+        });
+        help("Hoparlör, mikrofon ve tuş takımını görüşme ekranında gösterir. Otomatik hoparlör ayarı değişmez.");
+        action("Arama ekranını dene",WHITE,v->startActivity(new Intent(this,CallActivity.class).putExtra("preview",true)));
+        if(mode==CallControl.Mode.CUSTOM){
+            final int id=generation;
+            for(CallControl option:CallControl.values()){
+                int duration=option.delay(this);
+                action(option.title+" • "+CallControl.describe(duration),DARK,v->{
+                    String[] items=new String[CallControl.TIMES.length];
+                    int chosen=0;
+                    for(int i=0;i<items.length;i++){
+                        items[i]=CallControl.describe(CallControl.TIMES[i]);
+                        if(option.delay(this)==CallControl.TIMES[i])chosen=i;
+                    }
+                    new AlertDialog.Builder(this).setTitle(option.title).setSingleChoiceItems(items,chosen,(dialog,i)->{
+                        dialog.dismiss();
+                        if(validMenu(id)){
+                            settings.edit().putInt("delay."+option.name(),CallControl.TIMES[i]).apply();
+                            ((TextView)v).setText(option.title+" • "+items[i]);
+                        }
+                    }).setNegativeButton("Vazgeç",null).show();
+                });
+            }
+        }
+        action("Bitti",YELLOW,v->dashboard());
+    }
     private void phoneSetup(){
         space(panel,10);heading("Gelen aramalar",22,YELLOW);
         boolean dialer=defaultDialer(this);
@@ -448,7 +492,8 @@ public final class AdminActivity extends Base {
         boolean notifications=PhoneService.notificationsOn(this);
         if(dialer)heading("✓  Ailem telefon uygulaması",16,0xff86eaba);
         else help("Büyük Aç ve Reddet düğmeleri için Ailem’i varsayılan telefon uygulaması seçin. Bu seçim tüm normal telefon görüşmelerini etkiler.");
-        help("Arama ekranındaki düğmeleri kullanmak için 1,5 saniye basılı tutun.");
+        help("Arama düğmeleri • "+CallControl.mode(this).title);
+        action("Arama düğmeleri",WHITE,v->callSettings());
         action("Arama ekranını dene",DARK,v->startActivity(new Intent(this,CallActivity.class).putExtra("preview",true)));
         if(!notifications){
             help("Çağrı bildirimleri kapalı. Önce bildirimlere izin verin.");

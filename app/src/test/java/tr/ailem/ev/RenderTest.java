@@ -78,6 +78,7 @@ public class RenderTest{
     ctl.pause().resume();draw(m.root,"home");
     LauncherTest.tap(m,"Diğerleri →");draw(m.root,"other");LauncherTest.advance(710);LauncherTest.tap(m,"İleri →");
     LauncherTest.advance(680);LauncherTest.tap(m,"Ali");draw(m.root,"calling");ctl.pause().stop().destroy();
+    CallControl.prefs(app).edit().putString("mode","PROTECTED").commit();
     var incoming=Robolectric.buildActivity(CallActivity.class,new Intent(app,CallActivity.class).putExtra("preview",true)).setup();
     CallActivity call=incoming.get();
     draw(call.root,"incoming");LauncherTest.find(call,"Torunum");
@@ -184,5 +185,33 @@ public class RenderTest{
     render(m.root,"nine18",360,721);
     Assert.assertEquals(LauncherTest.find(m,"Ana sayfa").getHeight(),LauncherTest.find(m,"İleri →").getHeight());
     ctl.pause().stop().destroy();
+ }
+ @Test public void simpleCallPreview()throws Exception{
+    var app=RuntimeEnvironment.getApplication();
+    var db=new Directory(app);
+    db.save(new Directory.Person(0,"Deniz",LauncherTest.tel,sample(25,525),0,.5f,.5f,Family.GRANDCHILD));
+    db.close();
+    var ctl=Robolectric.buildActivity(CallActivity.class,new Intent().putExtra("preview",true)).setup();
+    CallActivity a=ctl.get();LauncherTest.advance(100);
+    draw(a.root,"answer19");render(a.root,"small19",320,480);
+    Assert.assertTrue(locate(a.root,Portrait.class).getHeight()>0);
+    Assert.assertTrue(LauncherTest.find(a,"Torunum").getHeight()>0);
+    LauncherTest.tap(a,"Aç");LauncherTest.advance(1000);draw(a.root,"talk19");
+    LauncherTest.tap(a,"Kapat");Assert.assertTrue(a.isFinishing());
+    ctl.pause().stop().destroy();
+    var admin=Robolectric.buildActivity(AdminActivity.class).setup();AdminActivity panel=admin.get();
+    ((android.widget.EditText)LauncherTest.find(panel,"Yönetici PIN’i")).setText("8652");
+    ((android.widget.EditText)LauncherTest.find(panel,"PIN’i tekrar girin")).setText("8652");
+    LauncherTest.tap(panel,"PIN’i kaydet");LauncherTest.waitFor(panel,"Arama düğmeleri");
+    LauncherTest.tap(panel,"Arama düğmeleri");draw(panel.root,"options19");
+    LauncherTest.tap(panel,"Korumalı kullanım");Assert.assertTrue(CallControl.extras(panel));
+    LauncherTest.tap(panel,"Özel kullanım");LauncherTest.tap(panel,"Kapat • Tek dokunuş");
+    AlertDialog dlg=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+    dlg.getListView().performItemClick(null,2,2);LauncherTest.advance(100);
+    Assert.assertEquals(1500,CallControl.END.delay(panel));Assert.assertEquals(0,CallControl.ANSWER.delay(panel));
+    LauncherTest.tap(panel,"Kolay kullanım");Assert.assertFalse(CallControl.extras(panel));
+    LauncherTest.tap(panel,"Ek düğmeler • Kapalı");Assert.assertTrue(CallControl.extras(panel));
+    LauncherTest.tap(panel,"Bitti");LauncherTest.find(panel,"Arama düğmeleri");
+    admin.pause().stop().destroy();
  }
 }

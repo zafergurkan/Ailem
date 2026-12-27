@@ -6,7 +6,7 @@ import android.view.*;
 import android.widget.TextView;
 
 final class HoldButton extends TextView {
-    static final int TIME=1500;
+    private final int duration;
     interface Host {
         boolean startHold(HoldButton button);
         boolean canFinish(HoldButton button);
@@ -25,12 +25,12 @@ final class HoldButton extends TextView {
     private final Runnable tick=new Runnable(){
         public void run(){
             if(!holding)return;
-            int left=(int)Math.max(0,TIME-(SystemClock.uptimeMillis()-started));
+            int left=(int)Math.max(0,duration-(SystemClock.uptimeMillis()-started));
             if(left>0){host.progress((left+499)/500);invalidate();ui.postDelayed(this,Math.min(40,left));}
         }
     };
-    HoldButton(Base a,String label,int bg,int fg,int font,OnClickListener listener){
-        super(a);activity=a;host=(Host)a;action=listener;
+    HoldButton(Base a,CallControl control,String label,int bg,int fg,int font,OnClickListener listener){
+        super(a);duration=control.delay(a);activity=a;host=(Host)a;action=listener;
         setText(label);setTextColor(fg);setTypeface(Typeface.DEFAULT_BOLD);setGravity(Gravity.CENTER);
         setClickable(true);setFocusable(true);setBackground(a.shape(bg,0,15));
         setPadding(a.dp(5),a.dp(3),a.dp(5),a.dp(5));a.fit(this,font);
@@ -38,7 +38,7 @@ final class HoldButton extends TextView {
     private void begin(){
         if(holding||!isEnabled()||!host.startHold(this))return;
         holding=true;started=SystemClock.uptimeMillis();setPressed(true);
-        ui.postDelayed(fire,TIME);tick.run();
+        if(duration>0){ui.postDelayed(fire,duration);tick.run();}else invalidate();
     }
     void cancel(){
         if(!holding)return;
@@ -49,10 +49,10 @@ final class HoldButton extends TextView {
     private void complete(){
         if(!holding)return;
         boolean ok=isAttachedToWindow()&&isShown()&&isEnabled()&&host.canFinish(this)
-            &&SystemClock.uptimeMillis()-started>=TIME;
+            &&SystemClock.uptimeMillis()-started>=duration;
         cancel();
         if(ok){
-            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            if(duration>0)performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             action.onClick(this);
         }
     }
@@ -67,7 +67,7 @@ final class HoldButton extends TextView {
             case MotionEvent.ACTION_MOVE:
                 if(!inside(e))cancel();break;
             case MotionEvent.ACTION_UP:
-                if(holding&&inside(e)&&SystemClock.uptimeMillis()-started>=TIME)complete();
+                if(holding&&inside(e)&&SystemClock.uptimeMillis()-started>=duration)complete();
                 else cancel();
                 break;
             default:cancel();
@@ -81,16 +81,21 @@ final class HoldButton extends TextView {
     }
     public boolean onKeyUp(int k,KeyEvent e){
         if(!key(k))return super.onKeyUp(k,e);
-        cancel();return true;
+        if(holding&&!e.isCanceled())complete();else cancel();
+        return true;
     }
     public boolean performClick(){
-        announceForAccessibility("Bir buçuk saniye basılı tutun");return true;
+        if(duration==0){
+            if(!holding){begin();complete();}
+        }else announceForAccessibility(CallControl.describe(duration)+" basılı tutun");
+        return true;
     }
     protected void onFocusChanged(boolean focus,int direction,Rect old){super.onFocusChanged(focus,direction,old);if(!focus)cancel();}
     protected void onDetachedFromWindow(){cancel();super.onDetachedFromWindow();}
     protected void onDraw(Canvas canvas){
         super.onDraw(canvas);if(!holding)return;
-        float progress=Math.min(1f,(SystemClock.uptimeMillis()-started)/(float)TIME);
+        if(duration==0){canvas.drawColor(0x33ffffff);return;}
+        float progress=Math.min(1f,(SystemClock.uptimeMillis()-started)/(float)duration);
         float pad=activity.dp(13),y=getHeight()-activity.dp(8),r=activity.dp(3);
         paint.setColor(0x66000000);canvas.drawRoundRect(pad,y,getWidth()-pad,y+2*r,r,r,paint);
         paint.setColor(Base.YELLOW);canvas.drawRoundRect(pad,y,pad+Math.max(1,(getWidth()-2*pad)*progress),y+2*r,r,r,paint);

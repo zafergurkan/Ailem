@@ -114,7 +114,6 @@ abstract class Base extends Activity {
     // Keep the caller name large. Family information is always a separate line.
     void personContent(LinearLayout card,Directory.Person p,int count,boolean side,boolean small){
         Family f=p.family;
-        boolean call=count==0;
         boolean withPhoto=p.image!=null;
         boolean compact=count>=4;
         if(withPhoto){
@@ -124,17 +123,15 @@ abstract class Base extends Activity {
         }
         LinearLayout words=column();
         words.setGravity(Gravity.CENTER);
-        int nameMax=withPhoto?(call?62:compact?39:count==2?53:68):(compact?49:count==2?79:90);
+        int nameMax=withPhoto?(compact?39:count==2?53:68):(compact?49:count==2?79:90);
         TextView name=bigName(p.name,-1,nameMax);name.setTextColor(f.ink);
-        TextView group=bigName(f.label,-1,compact?23:call?33:side?25:count==1?35:29);group.setTextColor(f.ink);
+        TextView group=bigName(f.label,-1,compact?23:side?25:count==1?35:29);group.setTextColor(f.ink);
         boolean showGroup=!p.name.trim().equalsIgnoreCase(f.label);
-        int labelHeight=compact?(small?23:27):call?(small?31:39):side?32:count==1?41:33;
-        int nameHeight=compact?(small?42:51):call?(small?57:73):count==1?83:60;
+        int labelHeight=compact?(small?23:27):side?32:count==1?41:33;
+        int nameHeight=compact?(small?42:51):count==1?83:60;
         if(p.name.length()>(compact?8:14))nameHeight+=small?6:13;
-        if(!call){
-            name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            group.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        }
+        name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        group.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         if(count>=6){
             words.addView(name,tall());
             if(showGroup)words.addView(group,size(W,dp(small?20:count==8?22:25)));
@@ -160,10 +157,42 @@ abstract class Base extends Activity {
     }
     void identity(LinearLayout box,Directory.Person p){
         if(p.slot<0){box.addView(bigName(p.name,-1,83),tall());return;}
-        LinearLayout pad=column();pad.setPadding(dp(4),dp(4),dp(4),dp(4));
+        View portrait=p.image==null?null:photo(p,40);
+        LinearLayout words=column();
+        TextView name=bigName(p.name,-1,portrait==null?90:62);
+        name.setTextColor(p.family.ink);words.addView(name,tall());
+        boolean showGroup=!p.name.trim().equalsIgnoreCase(p.family.label);
+        TextView relation=bigName(p.family.label,-1,33);relation.setTextColor(p.family.ink);
+        if(showGroup)words.addView(relation,size(W,dp(42)));
+
+        // Measure the actual space left after call controls and system bars.
+        LinearLayout pad=new LinearLayout(this){
+            @Override protected void onMeasure(int w,int h){
+                int height=MeasureSpec.getSize(h)-getPaddingTop()-getPaddingBottom();
+                if(height>0){
+                    boolean side=portrait!=null&&height<dp(215);
+                    setOrientation(side?HORIZONTAL:VERTICAL);
+                    int room=height;
+                    if(portrait!=null){
+                        LayoutParams face=(LayoutParams)portrait.getLayoutParams();
+                        face.width=side?Math.min(height,MeasureSpec.getSize(w)*2/5):W;
+                        face.height=side?W:0;face.weight=side?0:1;
+                        if(!side)room=Math.min(height*2/5,dp(showGroup?119:82));
+                        LayoutParams text=(LayoutParams)words.getLayoutParams();
+                        text.width=side?0:W;text.height=side?W:room;text.weight=side?1:0;
+                    }
+                    if(showGroup)relation.getLayoutParams().height=Math.min(dp(42),room/3);
+                }
+                super.onMeasure(w,h);
+            }
+        };
+        pad.setOrientation(LinearLayout.VERTICAL);pad.setPadding(dp(4),dp(4),dp(4),dp(4));
         pad.setBackground(shape(p.family.color,WHITE,16));
-        box.addView(pad,tall());
-        personContent(pad,p,0,false,getResources().getConfiguration().screenHeightDp<620);
+        if(portrait!=null){
+            portrait.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            pad.addView(portrait,tall());
+        }
+        pad.addView(words,tall());box.addView(pad,tall());
     }
     static boolean defaultDialer(android.content.Context c){
         android.telecom.TelecomManager tel=c.getSystemService(android.telecom.TelecomManager.class);

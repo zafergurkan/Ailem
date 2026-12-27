@@ -29,7 +29,44 @@ public class PhoneTest {
     @Implementation public void reject(boolean text,String sms){rejected++;}
     @Implementation public void disconnect(){ended++;}
  }
+ @Test public void easyTouch(){
+    var ctl=Robolectric.buildActivity(CallActivity.class,new Intent().putExtra("preview",true)).setup();
+    CallActivity a=ctl.get();LauncherTest.advance(100);
+    assertEquals(CallControl.Mode.EASY,CallControl.mode(a));
+    View reject=LauncherTest.find(a,"Reddet");
+    LauncherTest.touch(reject,MotionEvent.ACTION_DOWN,8);LauncherTest.advance(900);
+    LauncherTest.touch(reject,MotionEvent.ACTION_UP,8);assertFalse(a.isFinishing());
+    View answer=LauncherTest.find(a,"Aç");
+    LauncherTest.touch(answer,MotionEvent.ACTION_DOWN,8);
+    LauncherTest.touch(answer,MotionEvent.ACTION_MOVE,-5);
+    LauncherTest.touch(answer,MotionEvent.ACTION_UP,8);LauncherTest.find(a,"Aç");
+    LauncherTest.touch(answer,MotionEvent.ACTION_DOWN,8);LauncherTest.advance(60);
+    LauncherTest.touch(answer,MotionEvent.ACTION_UP,8);
+    assertNull(LauncherTest.lookup(a.root,"Tuşlar"));
+    assertNull(LauncherTest.lookup(a.root,"Sessize al"));
+    assertNull(LauncherTest.lookup(a.root,"Hoparlörü kapat"));
+    LauncherTest.tap(a,"Kapat");assertFalse(a.isFinishing());
+    LauncherTest.advance(900);
+    View end=LauncherTest.find(a,"Kapat");LauncherTest.touch(end,MotionEvent.ACTION_DOWN,10);
+    LauncherTest.touch(end,MotionEvent.ACTION_UP,10);assertTrue(a.isFinishing());
+    ctl.pause().stop().destroy();
+ }
+ @Test public void customDelays(){
+    var app=RuntimeEnvironment.getApplication();
+    CallControl.prefs(app).edit().putString("mode","CUSTOM").putInt("delay.ANSWER",1000)
+        .putInt("delay.REJECT",0).putInt("delay.END",1500).commit();
+    var ctl=Robolectric.buildActivity(CallActivity.class,new Intent().putExtra("preview",true)).setup();
+    CallActivity a=ctl.get();LauncherTest.advance(100);
+    LauncherTest.tap(a,"Aç");LauncherTest.find(a,"Reddet");
+    View answer=LauncherTest.find(a,"Aç");LauncherTest.touch(answer,MotionEvent.ACTION_DOWN,4);
+    LauncherTest.advance(1010);LauncherTest.find(a,"Kapat");LauncherTest.advance(920);
+    LauncherTest.tap(a,"Sessize al");LauncherTest.find(a,"Mikrofonu aç");
+    LauncherTest.tap(a,"Kapat");assertFalse(a.isFinishing());
+    LauncherTest.hold(a,"Kapat");assertTrue(a.isFinishing());
+    ctl.pause().stop().destroy();
+ }
  @Test public void guarded(){
+    CallControl.prefs(RuntimeEnvironment.getApplication()).edit().putString("mode","PROTECTED").commit();
     var ctl=Robolectric.buildActivity(CallActivity.class,new Intent().putExtra("preview",true)).setup();
     CallActivity a=ctl.get();
     View t=LauncherTest.find(a,"Aç");
@@ -89,7 +126,7 @@ public class PhoneTest {
     assertNotNull(notifications.getNotification(270).fullScreenIntent);
     var ui=Robolectric.buildActivity(CallActivity.class).setup();
     CallActivity a=ui.get();LauncherTest.find(a,"Bilinmeyen numara");
-    LauncherTest.hold(a,"Aç");assertEquals(1,data.answered);assertEquals(0,data.rejected);
+    LauncherTest.tap(a,"Aç");assertEquals(1,data.answered);assertEquals(0,data.rejected);
     data.state=Call.STATE_ACTIVE;data.callback.onStateChanged(c,data.state);
     assertNull(notifications.getNotification(270).fullScreenIntent);
     LauncherTest.tap(a,"Kapat");assertEquals(0,data.ended);
@@ -98,7 +135,7 @@ public class PhoneTest {
     s.onCallAdded(next);assertSame(next,s.top());LauncherTest.find(a,"İkinci arama");
     s.act(c,"end");assertEquals(0,data.ended);
     LauncherTest.hold(a,"Reddet");assertEquals(1,waiter.rejected);
-    s.onCallRemoved(next);assertSame(c,s.top());
+    s.onCallRemoved(next);assertSame(c,s.top());LauncherTest.advance(900);
     LauncherTest.hold(a,"Kapat");assertEquals(1,data.ended);
     data.state=Call.STATE_DISCONNECTED;data.callback.onStateChanged(c,data.state);
     assertTrue(a.isFinishing());assertEquals(0,notifications.size());
@@ -109,6 +146,8 @@ public class PhoneTest {
  @Test public void trial(){
     var ctl=Robolectric.buildActivity(CallActivity.class,new Intent().putExtra("preview",true)).setup();
     CallActivity a=ctl.get();
-    LauncherTest.hold(a,"Reddet");assertTrue(a.isFinishing());ctl.pause().stop().destroy();
+    LauncherTest.advance(80);
+    LauncherTest.touch(LauncherTest.find(a,"Reddet"),MotionEvent.ACTION_DOWN,10);
+    LauncherTest.advance(1010);assertTrue(a.isFinishing());ctl.pause().stop().destroy();
  }
 }

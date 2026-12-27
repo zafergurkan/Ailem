@@ -2,9 +2,9 @@
 
 **Ailem, yaşlıların Android telefonlarında ailelerini ve arkadaşlarını kolayca arayabilmeleri için geliştirilmiş Türkçe bir ana ekran ve telefon uygulamasıdır.** Aramak istediğiniz kişinin fotoğrafına ya da kalın harflerle yazılmış adına dokunmanız yeterli. Rehberde arama yapmanız veya ekranı kaydırmanız gerekmez.
 
-**[Ailem 1.8 APK’yı indir](https://github.com/zafergurkan/Ailem/raw/main/Ailem-1.8.apk)** · Android 6.0 ve üzeri
+**[Ailem 1.9 APK’yı indir](https://github.com/zafergurkan/Ailem/raw/main/Ailem-1.9.apk)** · Android 6.0 ve üzeri
 
-İndirdiğiniz `Ailem-1.8.apk` dosyasını açın. Ailem 1.7 kuruluysa **Güncelle** seçeneğine dokunun. Kayıtlı kişileri ve ayarları korumak için önceki sürümü kaldırmayın.
+İndirdiğiniz `Ailem-1.9.apk` dosyasını açın. Önceki sürüm kuruluysa **Güncelle** seçeneğine dokunun. Kayıtlı kişileri ve ayarları korumak için önceki sürümü kaldırmayın.
 
 ## Yönetici paneli nasıl açılır?
 
@@ -46,7 +46,11 @@ Görseller temsilidir. Uygulama örnek kişilerle gelmez.
 | Yanlış kişiyi seçtim | Geri sayım bitmeden kırmızı **Vazgeç** düğmesine bir kez dokunun. |
 | Arkadaşımı bulmak | İlgili gruba, ardından kişinin kartına dokunun. Kalabalık gruplarda **İleri** ve **Geri** düğmelerini kullanın. |
 | Ana ekrana dönmek | Sarı **Ana sayfa** düğmesine dokunun. 30 saniye işlem yapılmadığında da ilk sayfa açılır. |
-| Gelen aramayı açmak veya bitirmek | Ailem’in görüşme ekranında **Aç**, **Reddet** veya **Kapat** düğmesini 1,5 saniye basılı tutun. Parmağınızı erken kaldırırsanız işlem iptal edilir. |
+| Gelen aramayı açmak | Yeşil **Aç** düğmesine bir kez dokunun. |
+| Görüşmeyi bitirmek | Kırmızı **Kapat** düğmesine bir kez dokunun. |
+| Gelen aramayı reddetmek | Kırmızı **Reddet** düğmesini 1 saniye basılı tutun. Parmağınızı erken kaldırırsanız çağrı çalmaya devam eder. |
+
+Bu adımlar **Kolay kullanım** için geçerlidir. Aramayı açtıktan hemen sonra ikinci bir dokunuşun görüşmeyi bitirmemesi için düğmeler kısa süre bekler. Sesli yönlendirme açıksa giden aramanın geri sayımında örneğin “Torunun Deniz aranıyor” sözlerini duyarsınız.
 
 Ana ekran son dokunuştan bir dakika sonra kararır. Tekrar aydınlatmak için bir kez dokunun. Telefonun genel ekran zaman aşımı ayarı değişmez. Görüşme bittikten veya ekran kilidi açıldıktan sonra Ailem ilk sayfaya döner. Başka bir uygulama açıksa Android otomatik geçişi sınırlayabilir. Kilit ekranında son arananların listesi gösterilmez.
 
@@ -63,6 +67,20 @@ Ana ekran son dokunuştan bir dakika sonra kararır. Tekrar aydınlatmak için b
 Bir grup için ayrı bir sayı seçmek isterseniz **Yönetici paneli → Favoriler ve gruplar → Torunlarım → Sayfa başına kişi sayısı** yolunu izleyin. 1, 2, 4, 6 veya 8 kişi seçebilirsiniz. Bu ayar grubun üyelerini değiştirmez.
 
 **Sayfalı görünüm** için yönetici panelinde **Sayfalı** seçeneğine dokunun. **+ Ekran ekle** ile her ekran için bağımsız olarak 1, 2, 4, 6 veya 8 kişilik düzen seçin. İki görünüm arasında geçiş yapmak kayıtları silmez.
+
+## Arama düğmeleri
+
+Önce Ailem’i varsayılan telefon uygulaması olarak seçin. **Yönetici paneli → Arama düğmeleri** bölümünde üç seçenek bulunur.
+
+- **Kolay kullanım** ilk kurulumda ve 1.8’den güncellemede seçilidir. Aramayı tek dokunuşla açıp bitirebilirsiniz. Reddetmek için bir saniye basılı tutun.
+- **Korumalı kullanım** görüşme ekranındaki düğmeler için 1,5 saniye basılı tutmayı gerektirir.
+- **Özel kullanım** her işlem için tek dokunuş, 1 saniye veya 1,5 saniye seçmenizi sağlar.
+
+**Ek düğmeler** hoparlör, mikrofon ve tuş takımını gösterir. Kolay kullanımda başlangıçta kapalıdır. Örneğin sesli yanıt sistemlerinde rakam girmeniz gerekiyorsa bu seçeneği açın. Otomatik hoparlör ayrı ayarlanır. **Arama ekranını dene** ile kimseyi aramadan gelen aramayı açmayı ve kapatmayı deneyin.
+
+| Gelen arama | Görüşme | Yönetici ayarları |
+| --- | --- | --- |
+| <img src="docs/gelen-arama.png" width="220" alt="Yeşil Aç ve kırmızı Reddet düğmeleri"> | <img src="docs/gorusme.png" width="220" alt="Büyük kişi kartı ve tek Kapat düğmesi"> | <img src="docs/arama-dugmeleri.png" width="220" alt="Kolay kullanım seçili yönetici ekranı"> |
 
 ## Telefonu ve sesi ayarlama
 
@@ -82,7 +100,7 @@ Seçilen kişinin adı, numarası ve varsa fotoğrafı uygulamanın yerel verita
 
 ## Geliştirme
 
-Sürüm 1.8, Android 6.0 ve üzeri için hazırlanmıştır. Paket kimliği `tr.ailem.ev`, sürüm kodu 9, minimum API 23, hedef ve derleme API'si 35'tir.
+Sürüm 1.9, Android 6.0 ve üzeri için hazırlanmıştır. Paket kimliği `tr.ailem.ev`, sürüm kodu 10, minimum API 23, hedef ve derleme API'si 35'tir.
 
 ### Android Studio ve Gradle
 
@@ -117,8 +135,8 @@ Dağıtım için Android Studio'nun imzalı APK sihirbazını veya SDK içindeki
 - `AdminActivity.java` PIN, kişi, ekran ve grup işlemlerini içerir.
 - `Directory.java` SQLite şemasını ve eski sürümlerden geçişleri yönetir. Şema sürümü 6'dır. Grup üyeliği kişi taşındığında güncellenir.
 - `Speech.java` Android metin okuma motoruna çevrimdışı Türkçe sesle okunacak metni verir. Ailem kendi ağ hizmetini kullanmaz.
-- `PhoneService.java`, `CallActivity.java`, `HoldButton.java` ve `AudioEndpoints.java` görüşme ekranını ve ses çıkışını yönetir.
+- `PhoneService.java`, `CallActivity.java`, `CallControl.java`, `HoldButton.java` ve `AudioEndpoints.java` görüşme ekranını ve ses çıkışını yönetir.
 
 ## Cihazda deneme
 
-Android 6, 9 ve 15 simülasyonlarını kapsayan 77 otomatik kontrol geçti. Gerçek cihazda gelen ve giden aramayı, kilit açılışını, hoparlörü ve Türkçe ses seviyesini ayrıca deneyin.
+Android 6, 9 ve 15 simülasyonlarını kapsayan otomatik testler bulunur. Gerçek cihazda gelen ve giden aramayı, kilit açılışını, hoparlörü ve Türkçe ses seviyesini ayrıca deneyin.

@@ -15,6 +15,7 @@ public final class CallActivity extends Base implements HoldButton.Host {
     private Call displayed;
     private TextView speaker,mic,instruction;
     private HoldButton held;
+    private String hint;
     private int drawnState=-1;
     private boolean resumed;
     protected void onResume(){super.onResume();resumed=true;}
@@ -30,14 +31,14 @@ public final class CallActivity extends Base implements HoldButton.Host {
             displayed!=null&&displayed==PhoneService.liveCall()&&drawnState==displayed.getState());
     }
     public void progress(int halves){
-        String label=halves==3?"1,5 saniye basılı tut":halves==2?"1 saniye daha tut":"0,5 saniye daha tut";
+        String label=halves==3?"1,5 saniye basılı tut":halves==2?"1 saniye basılı tut":"Biraz daha tut";
         if(instruction!=null&&!label.contentEquals(instruction.getText()))instruction.setText(label);
     }
     public void release(HoldButton b){
-        if(held==b){held=null;if(instruction!=null)instruction.setText("1,5 saniye basılı tut");}
+        if(held==b){held=null;if(instruction!=null)instruction.setText(hint);}
     }
-    private HoldButton hold(String s,int bg,int fg,int font,View.OnClickListener action){
-        return new HoldButton(this,s,bg,fg,font,action);
+    private HoldButton hold(CallControl control,String s,int bg,int fg,int font,View.OnClickListener action){
+        return new HoldButton(this,control,s,bg,fg,font,action);
     }
     private PowerManager.WakeLock sensor;
     private final Handler tones=new Handler(Looper.getMainLooper());
@@ -103,8 +104,17 @@ public final class CallActivity extends Base implements HoldButton.Host {
             TextView demo=label("DENEME  •  Gerçek arama yok",17,MUTED);fit(demo,18);
             box.addView(demo,size(W,dp(30)));
         }
-        instruction=label("1,5 saniye basılı tut",25,YELLOW);
-        fit(instruction,26);
+        boolean extras=CallControl.extras(this)||keypad;
+        int answer=CallControl.ANSWER.delay(this),reject=CallControl.REJECT.delay(this);
+        int end=CallControl.END.delay(this);
+        boolean same=answer==reject;
+        if(ringing){
+            if(same)hint=answer==0?"":CallControl.describe(answer)+" basılı tut";
+            else if(answer==0)hint="Reddetmek için "+CallControl.describe(reject)+" basılı tut";
+            else hint="Aç • "+CallControl.describe(answer)+"     Reddet • "+CallControl.describe(reject);
+        }else if(CallControl.mode(this)==CallControl.Mode.PROTECTED)hint="1,5 saniye basılı tut";
+        else hint=end==0?"":"Kapatmak için "+CallControl.describe(end)+" basılı tut";
+        instruction=bigName(hint,-1,23);instruction.setTextColor(YELLOW);
         if(ringing||selecting)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Call second=preview?null:service.other(c);
@@ -112,14 +122,16 @@ public final class CallActivity extends Base implements HoldButton.Host {
             TextView title=label(second==null?"Sizi arıyor":"İkinci arama",36,YELLOW);fit(title,38);
             box.addView(title,size(W,dp(small?50:70)));
             identity(box,who);
-            box.addView(instruction,size(W,dp(small?35:44)));
-            box.addView(hold("Aç",GREEN,WHITE,51,v->{
+            if(same&&!hint.isEmpty())box.addView(instruction,size(W,dp(small?35:44)));
+            else space(box,10);
+            box.addView(hold(CallControl.ANSWER,"Aç",GREEN,WHITE,51,v->{
+                guard=SystemClock.elapsedRealtime()+850;
                 if(preview){demoTalking=true;demoSpeaker=AilemApp.automatic(this);demoStart=SystemClock.elapsedRealtime();render();}
                 else service.act(c,"answer");
-                guard=SystemClock.elapsedRealtime()+850;
             }),size(W,dp(small?78:104)));
-            space(box,14);
-            box.addView(hold("Reddet",RED,WHITE,44,v->{if(preview)finish();else service.act(c,"reject");}),size(W,dp(small?75:96)));
+            if(!same)box.addView(instruction,size(W,dp(small?39:48)));
+            else space(box,14);
+            box.addView(hold(CallControl.REJECT,"Reddet",RED,WHITE,44,v->{guard=SystemClock.elapsedRealtime()+650;if(preview)finish();else service.act(c,"reject");}),size(W,dp(small?75:96)));
         }else{
             if(active){
                 Chronometer elapsed=new Chronometer(this);
@@ -131,15 +143,15 @@ public final class CallActivity extends Base implements HoldButton.Host {
                 String text=selecting?"Hat seçin":state==Call.STATE_HOLDING?"Beklemede":"Aranıyor";
                 TextView status=label(text,32,YELLOW);fit(status,32);box.addView(status,size(W,dp(55)));
             }
-            box.addView(instruction,size(W,dp(small?34:41)));
+            if(!hint.isEmpty())box.addView(instruction,size(W,dp(small?34:41)));
             if(keypad){
                 TextView title=label(who.name,25,WHITE);fit(title,28);box.addView(title,size(W,dp(40)));
                 keypad(box,c);
             }else{
                 identity(box,who);space(box,10);
                 if(selecting)sim(box,c);
-                if(active||state==Call.STATE_DIALING||state==Call.STATE_CONNECTING){
-                    speaker=hold("Hoparlör",DARK,WHITE,28,v->{
+                if(extras&&(active||state==Call.STATE_DIALING||state==Call.STATE_CONNECTING)){
+                    speaker=hold(CallControl.SPEAKER,"Hoparlör",DARK,WHITE,28,v->{
                         if(preview)demoSpeaker=!demoSpeaker;
                         else{
                             service.manualSpeaker(!service.speaker);
@@ -151,22 +163,27 @@ public final class CallActivity extends Base implements HoldButton.Host {
                 if(state==Call.STATE_HOLDING||second!=null&&second.getState()==Call.STATE_HOLDING){
                     Call target=state==Call.STATE_HOLDING?c:second;
                     String s=state==Call.STATE_HOLDING?"Devam et":"Geç • "+service.identity(target).name;
-                    box.addView(hold(s,DARK,WHITE,24,v->target.unhold()),size(W,dp(54)));space(box,9);
+                    box.addView(hold(CallControl.SWITCH,s,DARK,WHITE,24,v->target.unhold()),size(W,dp(54)));space(box,9);
                 }
             }
-            if(active){
+            if(active&&(extras||(preview?demoMuted:service.muted))){
                 LinearLayout line=row();box.addView(line,size(W,dp(small?50:62)));
-                mic=hold("Mikrofon",DARK,WHITE,21,v->{
+                mic=hold(CallControl.MUTE,"Mikrofon",DARK,WHITE,21,v->{
                     if(preview)demoMuted=!demoMuted;else service.setMuted(!service.muted);
                     audioChanged();
                 });
-                line.addView(mic,wide());space(line,10);
-                line.addView(hold(keypad?"Geri":"Tuşlar",DARK,WHITE,23,v->{keypad=!keypad;render();}),wide());space(box,11);
+                line.addView(mic,wide());
+                if(extras){
+                    space(line,10);
+                    line.addView(hold(CallControl.KEYPAD,keypad?"Geri":"Tuşlar",DARK,WHITE,23,v->{keypad=!keypad;render();}),wide());
+                }
+                space(box,11);
             }
-            box.addView(hold("Kapat",RED,WHITE,42,v->{
+            box.addView(hold(CallControl.END,"Kapat",RED,WHITE,42,v->{
                 if(SystemClock.elapsedRealtime()<guard)return;
+                guard=SystemClock.elapsedRealtime()+650;
                 if(preview)finish();else service.act(c,"end");
-            }),size(W,dp(small?72:94)));
+            }),size(W,dp(extras?(small?72:94):(small?88:112))));
         }
         audioChanged();
     }
@@ -185,7 +202,7 @@ public final class CallActivity extends Base implements HoldButton.Host {
             String label="SIM "+(++i);
             try{PhoneAccount a=getSystemService(TelecomManager.class).getPhoneAccount(h);
                 if(a!=null&&a.getLabel()!=null)label=label+" • "+a.getLabel();}catch(RuntimeException ignored){}
-            box.addView(hold(label,DARK,WHITE,23,v->c.phoneAccountSelected(h,false)),size(W,dp(60)));space(box,8);
+            box.addView(hold(CallControl.SIM,label,DARK,WHITE,23,v->c.phoneAccountSelected(h,false)),size(W,dp(60)));space(box,8);
         }
     }
     void audioChanged(){
@@ -193,6 +210,9 @@ public final class CallActivity extends Base implements HoldButton.Host {
         if(!preview&&s==null){proximity(false);return;}
         boolean loud=preview?demoSpeaker:s.speaker;
         boolean silent=preview?demoMuted:s.muted;
+        if(displayed!=null&&drawnState==Call.STATE_ACTIVE&&!keypad&&!CallControl.extras(this)&&silent!=(mic!=null)){
+            cancelHold();render();return;
+        }
         if(held!=null&&(held==speaker||held==mic)){
             String current=held==speaker?(loud?"Hoparlörü kapat":"Hoparlörü aç"):(silent?"Mikrofonu aç":"Sessize al");
             if(!current.contentEquals(held.getText()))cancelHold();
@@ -215,7 +235,7 @@ public final class CallActivity extends Base implements HoldButton.Host {
             for(int j=0;j<3;j++){
                 if(j>0)space(line,8);
                 char digit=keys.charAt(row*3+j);
-                line.addView(hold(String.valueOf(digit),DARK,WHITE,33,v->{
+                line.addView(hold(CallControl.DIGIT,String.valueOf(digit),DARK,WHITE,33,v->{
                     if(preview||c==null||c!=PhoneService.liveCall())return;
                     tones.removeCallbacks(stopTone);stopTone.run();tone=c;c.playDtmfTone(digit);tones.postDelayed(stopTone,160);
                 }),wide());
