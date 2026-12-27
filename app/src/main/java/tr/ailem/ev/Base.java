@@ -11,8 +11,8 @@ import android.widget.*;
 import android.widget.LinearLayout.LayoutParams;
 
 abstract class Base extends Activity {
-    static final int W=-1,H=-2, WHITE=0xffffffff, BLACK=0xff050505, YELLOW=0xffffda33,
-        DARK=0xff222733, MUTED=0xffced3dc, RED=0xffb51726;
+    static final int W=-1,H=-2, WHITE=0xffffffff, BLACK=0xff080e18, YELLOW=0xffffda33,
+        DARK=0xff222733, MUTED=0xffced3dc, RED=0xffae182e;
     static Base foreground;
     protected void onResume(){super.onResume();foreground=this;}
     protected void onPause(){if(foreground==this)foreground=null;super.onPause();}
@@ -86,13 +86,13 @@ abstract class Base extends Activity {
                 return lines.getHeight()<=h;
             }
             protected void onMeasure(int widthSpec,int heightSpec){
-                int w=MeasureSpec.getSize(widthSpec)-getPaddingLeft()-getPaddingRight();
-                int h=MeasureSpec.getSize(heightSpec)-getPaddingTop()-getPaddingBottom();
+                int w=MeasureSpec.getSize(widthSpec)-getCompoundPaddingLeft()-getCompoundPaddingRight();
+                int h=MeasureSpec.getSize(heightSpec)-getCompoundPaddingTop()-getCompoundPaddingBottom();
                 if(w>0&&h>0){
                     android.text.TextPaint paint=new android.text.TextPaint(getPaint());
                     String value=getText().toString();
                     int lo=dp(10),hi=dp(max);
-                    boolean whole=fits(paint,value,dp(23),w,h,true);
+                    boolean whole=fits(paint,value,dp(14),w,h,true);
                     while(lo<hi){
                         int mid=(lo+hi+1)/2;
                         if(fits(paint,value,mid,w,h,whole))lo=mid;
@@ -104,62 +104,18 @@ abstract class Base extends Activity {
             }
         };
         t.setText(name.trim());t.setTextColor(WHITE);t.setGravity(Gravity.CENTER);
-        t.setTypeface(Typeface.create("sans-serif-black",Typeface.NORMAL));
+        t.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));
         t.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
         t.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         t.setPadding(dp(4),dp(1),dp(4),dp(1));
 
         return t;
     }
-    // Keep the caller name large. Family information is always a separate line.
-    void personContent(LinearLayout card,Directory.Person p,int count,boolean side,boolean small){
-        Family f=p.family;
-        boolean withPhoto=p.image!=null;
-        boolean compact=count>=4;
-        if(withPhoto){
-            View face=photo(p,40);
-            face.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            card.addView(face,side?new LayoutParams(0,W,1.05f):tall());
-        }
-        LinearLayout words=column();
-        words.setGravity(Gravity.CENTER);
-        int nameMax=withPhoto?(compact?39:count==2?53:68):(compact?49:count==2?79:90);
-        TextView name=bigName(p.name,-1,nameMax);name.setTextColor(f.ink);
-        TextView group=bigName(f.label,-1,compact?23:side?25:count==1?35:29);group.setTextColor(f.ink);
-        boolean showGroup=!p.name.trim().equalsIgnoreCase(f.label);
-        int labelHeight=compact?(small?23:27):side?32:count==1?41:33;
-        int nameHeight=compact?(small?42:51):count==1?83:60;
-        if(p.name.length()>(compact?8:14))nameHeight+=small?6:13;
-        name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        group.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        if(count>=6){
-            words.addView(name,tall());
-            if(showGroup)words.addView(group,size(W,dp(small?20:count==8?22:25)));
-            if(withPhoto)card.addView(words,new LayoutParams(W,0,count==8?1f:.65f));
-            else{
-                int gap=small?2:8;
-                words.setPadding(0,dp(gap),0,dp(gap));
-                card.addView(words,tall());
-            }
-        }else if(withPhoto&&!side){
-            words.addView(name,tall());
-            if(showGroup)words.addView(group,size(W,dp(labelHeight)));
-            card.addView(words,size(W,dp(nameHeight+(showGroup?labelHeight:0))));
-        }else{
-            int natural=p.name.length()>(compact?7:side?6:12)?2:1;
-            int height=natural*(compact?54:side?59:count==2?96:115);
-            words.addView(name,new LayoutParams(W,0,1));
-            if(showGroup)words.addView(group,size(W,dp(labelHeight+(compact||side?0:7))));
-            int gap=Math.max(0,Math.min(height/6,20));
-            words.setPadding(0,dp(gap),0,dp(gap));
-            card.addView(words,side?wide():tall());
-        }
-    }
     void identity(LinearLayout box,Directory.Person p){
         if(p.slot<0){box.addView(bigName(p.name,-1,83),tall());return;}
         View portrait=p.image==null?null:photo(p,40);
         LinearLayout words=column();
-        TextView name=bigName(p.name,-1,portrait==null?90:62);
+        TextView name=bigName(DisplayProfile.displayName(p.name),-1,(portrait==null?90:62)+DisplayProfile.current(this).boost);
         name.setTextColor(p.family.ink);words.addView(name,tall());
         boolean showGroup=!p.name.trim().equalsIgnoreCase(p.family.label);
         TextView relation=bigName(p.family.label,-1,33);relation.setTextColor(p.family.ink);
@@ -186,8 +142,8 @@ abstract class Base extends Activity {
                 super.onMeasure(w,h);
             }
         };
-        pad.setOrientation(LinearLayout.VERTICAL);pad.setPadding(dp(4),dp(4),dp(4),dp(4));
-        pad.setBackground(shape(p.family.color,WHITE,16));
+        pad.setOrientation(LinearLayout.VERTICAL);pad.setPadding(dp(5),dp(5),dp(5),dp(5));
+        GradientDrawable edge=shape(p.family.color,WHITE,16);edge.setStroke(dp(4),WHITE);pad.setBackground(edge);
         if(portrait!=null){
             portrait.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             pad.addView(portrait,tall());

@@ -94,10 +94,10 @@ final class Directory extends SQLiteOpenHelper {
                 case 2:return Family.DAUGHTER_IN_LAW.color;
                 case 3:return Family.GRANDCHILD.color;
                 case 4:return Family.OTHER.color;
-                default:return id%2==0?0xff56328d:0xff005647;
+                default:return id%2==0?0xff56328d:0xff324f75;
             }
         }
-        int ink(){return id==2||id==3?0xff100c09:0xffffffff;}
+        int ink(){return id==2||id==3||id==4?0xff100c09:0xffffffff;}
     }
     private static final String RELATION="CASE WHEN family IN ('son','daughter') THEN 1 WHEN family IN ('bride','son_in_law') THEN 2 WHEN family IN ('grandchild','greatgrandchild') THEN 3 ELSE 4 END";
     private static String filter(int id){

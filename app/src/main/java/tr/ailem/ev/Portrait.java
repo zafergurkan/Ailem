@@ -10,6 +10,7 @@ final class Portrait extends ImageView {
     final Bitmap image;
     float zoom,x,y,scale;
     private float lastX,lastY;
+    Portrait preview;
     Portrait(Context c,Bitmap b,float z,float cx,float cy){
         super(c);image=b;zoom=z;x=cx;y=cy;
         setScaleType(ScaleType.MATRIX);setImageBitmap(b);
@@ -22,6 +23,9 @@ final class Portrait extends ImageView {
         return length<=frame?(frame-length)/2f:limit(frame/2f-center*length,frame-length,0);
     }
     void applyFrame(){
+        if(preview!=null){
+            preview.zoom=zoom;preview.x=x;preview.y=y;preview.applyFrame();
+        }
         float w=getWidth(),h=getHeight();if(w<=0||h<=0)return;
         float bw=image.getWidth(),bh=image.getHeight();
         float fit=Math.min(w/bw,h/bh),cover=Math.max(w/bw,h/bh);

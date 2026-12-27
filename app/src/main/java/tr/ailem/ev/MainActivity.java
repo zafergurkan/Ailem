@@ -8,6 +8,7 @@ import tr.ailem.ev.Directory.Person;
 
 public final class MainActivity extends Base {
     private final Handler clock=new Handler(Looper.getMainLooper());
+    private DisplayProfile profile;
     private Directory.Page[] pages;
     private long blockedUntil;
     private int page;
@@ -45,19 +46,79 @@ public final class MainActivity extends Base {
     }
     private void card(LinearLayout pair,Person person,int count,boolean side,boolean small){
         if(person==null){pair.addView(new Space(this),wide());return;}
-        LinearLayout view=side?row():column();
-        clickable(view,person.family.color,WHITE,17,v->select(person));
-        view.setPadding(dp(4),dp(4),dp(4),dp(4));
-        view.setContentDescription(person.name+", "+person.family.label+", ara");
-        personContent(view,person,count,side,small);
-        pair.addView(view,wide());
+        Family family=person.family;
+        boolean repeated=circle!=null&&circle.id==3&&family==Family.GRANDCHILD;
+        boolean relation=!repeated&&!person.name.equalsIgnoreCase(family.label)&&!(circle!=null&&circle.id==4&&family==Family.OTHER);
+        boolean photo=person.image!=null;
+        FrameLayout tile=new FrameLayout(this);
+        tile.setContentDescription(person.name+", "+family.label+", ara");
+        clickable(tile,family.color,WHITE,18,v->select(person));
+        android.graphics.drawable.GradientDrawable outline=shape(0,0,18);
+        outline.setStroke(dp(5),WHITE);
+        android.graphics.drawable.StateListDrawable pressed=new android.graphics.drawable.StateListDrawable();
+        pressed.addState(new int[]{android.R.attr.state_pressed},outline);
+        tile.setForeground(pressed);
+        int inset=dp(3);tile.setPadding(inset,inset,inset,inset);
+        LinearLayout inner=side?row():column();
+        inner.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        tile.addView(inner,new FrameLayout.LayoutParams(W,W));
+        int max=(photo?(count<=2?53:34):(count<=2?80:46))+profile.boost;
+        TextView name=bigName(DisplayProfile.displayName(person.name),-1,max);
+        name.setTextColor(family.ink);
+        TextView kin=bigName(family.label,-1,22+profile.boost);
+        kin.setTextColor(family.ink);
+        LinearLayout words=column();
+        if(photo){
+            inner.addView(photo(person,42),side?new LinearLayout.LayoutParams(0,W,1):tall());
+        }else{
+            ImageView icon=new ImageView(this);
+            icon.setImageDrawable(new Symbol(this,Symbol.Icon.PHONE,family.ink,count>=6?19:26));
+            words.addView(icon,size(W,dp(count>=6?(small?18:23):32)));
+        }
+        words.addView(name,tall());
+        if(relation)words.addView(kin,new LinearLayout.LayoutParams(W,0,photo?.62f:.44f));
+        if(!photo){
+            int pad=dp(small||count>=6?3:8);
+            words.setPadding(0,pad,0,pad);
+        }
+        float ratio=relation?(count==8?.73f:count>=6?.56f:.48f):.42f;
+        // Keep two legible text lines under a photo on short screens.
+        if(small&&count>=6)ratio=relation?1f:.58f;
+        if(profile!=DisplayProfile.STANDARD)ratio+=profile.boost*.012f;
+        inner.addView(words,side?wide():new LinearLayout.LayoutParams(W,0,photo?ratio:1f));
+        if(photo){
+            int diameter=count==8?23:29;
+            ImageView badge=new ImageView(this);
+            badge.setScaleType(ImageView.ScaleType.CENTER);
+            badge.setImageDrawable(new Symbol(this,Symbol.Icon.PHONE,WHITE,diameter-10));
+            badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            badge.setBackground(shape(0xe6081220,0,30));
+            FrameLayout.LayoutParams pin=new FrameLayout.LayoutParams(dp(diameter),dp(diameter),Gravity.START|Gravity.TOP);
+            pin.setMargins(dp(4),dp(4),0,0);tile.addView(badge,pin);
+        }
+        pair.addView(tile,wide());
     }
     private void groupButton(LinearLayout line,Directory.Circle g){
-        TextView t=bigName(g==null?"Diğer gruplar ›":g.title,-1,31);
-        t.setTextColor(g==null?BLACK:g.ink());
-        t.setPadding(dp(6),dp(3),dp(6),dp(3));
-        clickable(t,g==null?YELLOW:g.color(),0,15,v->{if(g==null)openMore();else openCircle(g);});
-        line.addView(t,wide());
+        String label=g==null?"Diğer gruplar":g.title;
+        LinearLayout group=column();
+        group.setContentDescription(label+", grubu aç");
+        clickable(group,0xff20324c,0xff91b3da,14,v->{
+            DisplayProfile.vibrate(v);
+            if(g==null)openMore();else openCircle(g);
+        });
+        group.setPadding(dp(4),dp(4),dp(4),dp(4));
+        LinearLayout icons=row();icons.setGravity(Gravity.CENTER_VERTICAL);
+        icons.setPadding(dp(6),0,dp(4),0);
+        int h=getResources().getConfiguration().screenHeightDp<600?21:26;
+        ImageView people=new ImageView(this),next=new ImageView(this);
+        people.setImageDrawable(new Symbol(this,Symbol.Icon.PEOPLE,0xffb9ddff,h));
+        next.setImageDrawable(new Symbol(this,Symbol.Icon.NEXT,WHITE,h-6));
+        icons.addView(people,size(dp(h),W));icons.addView(new Space(this),wide());
+        icons.addView(next,size(dp(h-5),W));
+        group.addView(icons,size(W,dp(h)));
+        TextView t=bigName(label,-1,28+profile.boost);
+        t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        group.addView(t,tall());line.addView(group,wide());
     }
     private void groupedHome(int screen){
         Person[] fav=store.favorites(true);
@@ -65,30 +126,30 @@ public final class MainActivity extends Base {
         boolean hasPins=fav[0]!=null||fav[1]!=null||fav[2]!=null||fav[3]!=null;
         int pinRows=fav[2]!=null||fav[3]!=null?2:1;
         if(hasPins)for(int r=0;r<pinRows;r++){
-            if(r==1)space(content,small?7:10);
+            if(r==1)space(content,profile.gap(small?7:10));
             LinearLayout line=row();content.addView(line,tall());
             boolean one=pinRows==1&&fav[0]!=null&&fav[1]==null;
             for(int j=0;j<(one?1:2);j++){
-                if(j==1)space(line,9);
+                if(j==1)space(line,profile.gap(9));
                 card(line,fav[2*r+j],one?1:6,false,small);
             }
         }
         int shown=Math.min(groups.length,4);
         for(int i=0;i<shown;i+=2){
-            if(hasPins||i>0)space(content,small?7:10);
+            if(hasPins||i>0)space(content,profile.gap(i==0?(small?13:19):(small?7:10)));
             LinearLayout line=row();
-            int h=Math.max(60,Math.min(104,screen/8));
+            int h=Math.max(62,Math.min(94,screen/9));
             content.addView(line,hasPins?size(W,dp(h)):tall());
             groupButton(line,groups[i]);
             if(i+1<shown){
-                space(line,9);groupButton(line,i==2&&groups.length>4?null:groups[i+1]);
+                space(line,profile.gap(9));groupButton(line,i==2&&groups.length>4?null:groups[i+1]);
             }
         }
     }
     static int groupSize(android.content.Context c,int id){
-        int size=c.getSharedPreferences("display",0).getInt("groupSize."+id,8);
+        int size=c.getSharedPreferences("display",0).getInt("groupSize."+id,DisplayProfile.current(c).capacity);
         for(int n:Directory.SIZES)if(size==n)return size;
-        return 8;
+        return DisplayProfile.current(c).capacity;
     }
     private void groupPage(int screen){
         boolean small=screen<600;
@@ -101,11 +162,11 @@ public final class MainActivity extends Base {
         Person[] people=more?null:store.members(circle.id,start,limit);
         boolean dense=rows==4;
         for(int row=0;row<rows;row++){
-            if(row!=0)space(content,dense?5:small?6:9);
+            if(row!=0)space(content,profile.gap(dense?6:small?6:9));
             LinearLayout line=row();content.addView(line,tall());
             for(int j=0;j<cols;j++){
                 int index=row*cols+j;
-                if(j!=0)space(line,9);
+                if(j!=0)space(line,profile.gap(9));
                 if(index>=n)line.addView(new Space(this),wide());
                 else if(more)groupButton(line,groups[3+start+index]);
                 else{
@@ -116,19 +177,28 @@ public final class MainActivity extends Base {
             }
         }
         space(content,dense?6:small?7:10);
-        boolean prev=page>0,next=start+n<total;
+        navigation(page>0,start+n<total,small,false);
+    }
+    private void navigation(boolean prev,boolean next,boolean small,boolean first){
         LinearLayout nav=row();
-        content.addView(nav,size(W,dp(small?56:dense?66:78)));
-        int arrow=prev&&next?21:28;
-        if(prev){
-            nav.addView(button("← Geri",WHITE,BLACK,arrow,v->navigate(page-1)),wide());
-            space(nav,6);
+        content.addView(nav,size(W,dp(small?58:70)));
+        if(first){
+            nav.addView(button("Diğerleri →",WHITE,BLACK,36,v->navigate(1)),wide());
+            return;
         }
-        TextView home=button("Ana sayfa",YELLOW,BLACK,prev&&next?23:prev||next?30:40,v->backHome());
-        nav.addView(home,new LinearLayout.LayoutParams(0,W,1.45f));
-        if(next){
-            space(nav,6);
-            nav.addView(button("İleri →",WHITE,BLACK,arrow,v->navigate(page+1)),wide());
+        boolean multiple=prev||next;
+        if(multiple){
+            nav.addView(prev?button("← Geri",WHITE,BLACK,23,v->navigate(page-1)):new Space(this),wide());
+            space(nav,5);
+        }
+        TextView home=bigName("Ana sayfa",-1,multiple?25:38);
+        home.setTextColor(BLACK);home.setPadding(dp(3),0,dp(3),0);
+        Symbol.mark(this,home,Symbol.Icon.HOME,BLACK,multiple?24:34);
+        clickable(home,YELLOW,0,15,v->backHome());
+        nav.addView(home,new LinearLayout.LayoutParams(0,W,1.85f));
+        if(multiple){
+            space(nav,5);
+            nav.addView(next?button("İleri →",WHITE,BLACK,23,v->navigate(page+1)):new Space(this),wide());
         }
     }
     private boolean locked(){
@@ -184,7 +254,7 @@ public final class MainActivity extends Base {
     private Person pending;
     private LinearLayout content;
     protected void onResume(){
-        super.onResume();active=true;
+        super.onResume();active=true;profile=DisplayProfile.current(this);
         if(voice==null)voice=new Speech(this);
         pages=store.pages(true);grouped=grouped(this);
         groups=grouped?store.circles(true):null;
@@ -264,12 +334,12 @@ public final class MainActivity extends Base {
         }
         boolean small=screen<600;
         for(int r=0;r<rows;r++){
-            if(r>0)space(content,count>=6?(small?6:9):small?8:12);
+            if(r>0)space(content,profile.gap(count>=6?(small?6:9):small?8:12));
             int offset=base+r*cols;
 
             LinearLayout pair=row();content.addView(pair,tall());
             for(int x=0;x<cols;x++){
-                if(x==1)space(pair,10);
+                if(x==1)space(pair,profile.gap(10));
                 Person person=people[offset+x];
                 if(person==null){pair.addView(new Space(this),wide());continue;}
                 boolean side=small&&count==2&&rows==2&&person.image!=null;
@@ -277,16 +347,8 @@ public final class MainActivity extends Base {
             }
         }
         if(pages.length>1){
-            space(content,count>=6?(small?6:9):small?8:12);
-            LinearLayout nav=row();content.addView(nav,size(W,dp(Math.max(60,Math.min(104,screen/(count>=6?10:9))))));
-            if(page>0)nav.addView(button("← Geri",WHITE,BLACK,37,v->navigate(page-1)),wide());
-            if(page+1<pages.length){
-                if(page>0)space(nav,10);
-                nav.addView(button(page==0?"Diğerleri →":"İleri →",YELLOW,BLACK,40,v->navigate(page+1)),wide());
-            }else{
-                space(nav,10);
-                nav.addView(button("Başa dön",YELLOW,BLACK,34,v->navigate(0)),wide());
-            }
+            space(content,profile.gap(count>=6?(small?6:9):small?8:12));
+            navigation(page>0,page+1<pages.length,small,page==0);
         }
     }
     private void select(Person person){
@@ -295,12 +357,17 @@ public final class MainActivity extends Base {
         if(!allowed()){
             requestPermissions(new String[]{android.Manifest.permission.CALL_PHONE},42);return;
         }
-        reset();pending=person;resetIdle();voice.say(Speech.calling(person));
+        DisplayProfile.vibrate(root);reset();pending=person;resetIdle();voice.say(Speech.calling(person));
         identity(content,person);
-        TextView counter=label("",32,YELLOW);fit(counter,36);
+        LinearLayout countdown=row();countdown.setGravity(Gravity.CENTER);
+        content.addView(countdown,size(W,dp(getResources().getConfiguration().screenHeightDp<600?72:98)));
+        TextView counter=label("3",62,YELLOW);fit(counter,64);
         counter.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        content.addView(counter,size(W,dp(77)));
+        countdown.addView(counter,size(dp(57),W));
+        TextView seconds=bigName("saniye sonra arama",-1,29);seconds.setTextColor(WHITE);
+        countdown.addView(seconds,size(dp(Math.min(255,getResources().getConfiguration().screenWidthDp-90)),W));
         TextView cancel=button("Vazgeç",RED,WHITE,44,v->cancel());
+        Symbol.mark(this,cancel,Symbol.Icon.CANCEL,WHITE,32);
         cancel.setOnTouchListener((v,event)->{
             if(event.getActionMasked()==MotionEvent.ACTION_DOWN){v.performClick();return true;}
             return true;
@@ -311,7 +378,7 @@ public final class MainActivity extends Base {
             public void run(){
                 if(!active||pending!=person)return;
                 if(n==0){call(person);return;}
-                counter.setText(n+" sn sonra arama");n--;clock.postDelayed(this,1000);
+                counter.setContentDescription(n+" saniye sonra arama");counter.setText(String.valueOf(n));n--;clock.postDelayed(this,1000);
             }
         }.run();
     }

@@ -9,7 +9,7 @@ import java.util.*;
 import tr.ailem.ev.Directory.Person;
 
 public final class CallActivity extends Base implements HoldButton.Host {
-    private static final int GREEN=0xff00633c;
+    private static final int GREEN=0xff006338;
     private boolean preview,demoTalking,keypad,demoSpeaker,demoMuted;
     private long demoStart,guard;
     private Call displayed;
@@ -38,7 +38,13 @@ public final class CallActivity extends Base implements HoldButton.Host {
         if(held==b){held=null;if(instruction!=null)instruction.setText(hint);}
     }
     private HoldButton hold(CallControl control,String s,int bg,int fg,int font,View.OnClickListener action){
-        return new HoldButton(this,control,s,bg,fg,font,action);
+        HoldButton b=new HoldButton(this,control,s,bg,fg,font,action);
+        if(control==CallControl.ANSWER||control==CallControl.REJECT||control==CallControl.END){
+            boolean answer=control==CallControl.ANSWER;
+            Symbol.mark(this,b,answer?Symbol.Icon.PHONE:Symbol.Icon.END,fg,answer?44:35);
+            int pad=dp(15);b.setPadding(pad,dp(3),pad,dp(5));
+        }
+        return b;
     }
     private PowerManager.WakeLock sensor;
     private final Handler tones=new Handler(Looper.getMainLooper());
@@ -128,10 +134,10 @@ public final class CallActivity extends Base implements HoldButton.Host {
                 guard=SystemClock.elapsedRealtime()+850;
                 if(preview){demoTalking=true;demoSpeaker=AilemApp.automatic(this);demoStart=SystemClock.elapsedRealtime();render();}
                 else service.act(c,"answer");
-            }),size(W,dp(small?78:104)));
+            }),size(W,dp(small?86:114)));
             if(!same)box.addView(instruction,size(W,dp(small?39:48)));
             else space(box,14);
-            box.addView(hold(CallControl.REJECT,"Reddet",RED,WHITE,44,v->{guard=SystemClock.elapsedRealtime()+650;if(preview)finish();else service.act(c,"reject");}),size(W,dp(small?75:96)));
+            box.addView(hold(CallControl.REJECT,"Reddet",RED,WHITE,44,v->{guard=SystemClock.elapsedRealtime()+650;if(preview)finish();else service.act(c,"reject");}),size(W,dp(small?63:78)));
         }else{
             if(active){
                 Chronometer elapsed=new Chronometer(this);

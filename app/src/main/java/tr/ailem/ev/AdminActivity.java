@@ -151,6 +151,7 @@ public final class AdminActivity extends Base {
         space(panel,10);
         help(grouped?"Üstte 4 sabit favori, altta aile grupları. 30 saniye işlem yapılmazsa ana sayfa açılır.":"Kişiler aşağıdaki ekran sırasıyla gösterilir. 30 saniye işlem yapılmazsa ilk sayfa açılır.");
         action("Favoriler ve gruplar",WHITE,v->manage());
+        action("Görme profili",WHITE,v->vision());
         boolean speech=Speech.enabled(this);
         action(speech?"Sesli yönlendirme • Açık":"Sesli yönlendirme • Kapalı",speech?0xff00633c:DARK,v->{
             if(speaker!=null)speaker.close();
@@ -163,6 +164,39 @@ public final class AdminActivity extends Base {
             });
             help("Grup ve kişi adları sesli okunur. Telefonda yüklü Türkçe ses ve açık medya sesi gerekir.");
         }
+    }
+    private void vision(){
+        if(!unlocked)return;
+        managing=true;layout("Görme profili");
+        DisplayProfile current=DisplayProfile.current(this);
+        help("Yazı boyutu, kart aralığı ve grupların varsayılan kişi sayısı birlikte değişir. Özel grup ve ekran ayarları korunur.");
+        for(DisplayProfile p:DisplayProfile.values()){
+            boolean active=current==p;
+            TextView choice=action((active?"✓  ":"")+p.title+"  ·  "+p.capacity+" kişi",active?YELLOW:DARK,v->{
+                if(!unlocked)return;
+                p.apply(this);vision();
+            });
+            choice.setSelected(active);
+        }
+        help("Büyük ve Çok büyük profilleri sesli yönlendirmeyi açar. İsterseniz aşağıdan değiştirebilirsiniz.");
+        boolean speech=Speech.enabled(this);
+        action(speech?"Sesli yönlendirme • Açık":"Sesli yönlendirme • Kapalı",speech?0xff00633c:DARK,v->{
+            DisplayProfile.settings(this).edit().putBoolean("speech",!speech).apply();vision();
+        });
+        String[] values={"Kapalı","Hafif","Orta","Belirgin"};
+        int id=generation,selected=DisplayProfile.strength(this);
+        action("Titreşim • "+values[selected],WHITE,v->{
+            new AlertDialog.Builder(this).setTitle("Dokunma geri bildirimi")
+                .setSingleChoiceItems(values,selected,(dialog,k)->{
+                    dialog.dismiss();
+                    if(validMenu(id)){
+                        DisplayProfile.settings(this).edit().putInt("feedback",k).apply();
+                        DisplayProfile.vibrate(root);vision();
+                    }
+                }).setNegativeButton("Vazgeç",null).show();
+        });
+        help("Titreşim hissi telefon modeline ve Android’in dokunma ayarlarına bağlıdır.");
+        action("Bitti",YELLOW,v->dashboard());
     }
     private void manage(){
         if(!unlocked)return;
@@ -252,15 +286,20 @@ public final class AdminActivity extends Base {
     private void chooseGroupSize(Directory.Circle group){
         int id=generation,selected=-1;
         int current=MainActivity.groupSize(this,group.id);
-        String[] items=new String[Directory.SIZES.length];
-        for(int i=0;i<items.length;i++){
+        String key="groupSize."+group.id;
+        String[] items=new String[Directory.SIZES.length+1];
+        for(int i=0;i<Directory.SIZES.length;i++){
             items[i]=Directory.SIZES[i]+" kişi";
             if(current==Directory.SIZES[i])selected=i;
         }
+        items[Directory.SIZES.length]="Profile göre · "+DisplayProfile.current(this).capacity+" kişi";
+        if(!DisplayProfile.settings(this).contains(key))selected=Directory.SIZES.length;
         new AlertDialog.Builder(this).setTitle(group.title+" · Sayfa başına kişi sayısı")
             .setSingleChoiceItems(items,selected,(dialog,i)->{
                 if(validMenu(id)){
-                    getSharedPreferences("display",0).edit().putInt("groupSize."+group.id,Directory.SIZES[i]).apply();
+                    SharedPreferences.Editor e=DisplayProfile.settings(this).edit();
+                    if(i==Directory.SIZES.length)e.remove(key);else e.putInt(key,Directory.SIZES[i]);
+                    e.apply();
                     note(group.title+" · Sayfa başına "+items[i]);
                 }
                 dialog.dismiss();
@@ -650,6 +689,9 @@ public final class AdminActivity extends Base {
         LinearLayout box=column();box.setGravity(Gravity.CENTER_HORIZONTAL);box.setPadding(dp(14),dp(12),dp(14),0);
         int side=dp(Math.min(265,Math.min(getResources().getConfiguration().screenWidthDp-85,getResources().getConfiguration().screenHeightDp/2)));
         box.addView(port,size(side,side));space(box,10);
+        Portrait card=new Portrait(this,port.image,port.zoom,port.x,port.y);
+        card.setBackgroundColor(BLACK);
+        port.preview=card;
         box.addView(label("Yüzü ortalamak için fotoğrafı sürükleyin.",16,WHITE),size(W,H));
         SeekBar slider=new SeekBar(this);slider.setMax(300);slider.setProgress(Math.round((port.zoom-1f)*100));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
@@ -658,6 +700,8 @@ public final class AdminActivity extends Base {
             public void onStopTrackingTouch(SeekBar bar){}
         });
         box.addView(slider,size(W,dp(52)));
+        box.addView(label("Kart önizlemesi",16,WHITE),size(W,H));
+        box.addView(card,size(dp(156),dp(118)));
         ScrollView scroll=new ScrollView(this);scroll.addView(box);
         int id=generation;
         new AlertDialog.Builder(this).setTitle("Fotoğrafı ayarla").setView(scroll)

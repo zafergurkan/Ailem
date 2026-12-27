@@ -52,7 +52,7 @@ final class HoldButton extends TextView {
             &&SystemClock.uptimeMillis()-started>=duration;
         cancel();
         if(ok){
-            if(duration>0)performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            DisplayProfile.vibrate(this);
             action.onClick(this);
         }
     }

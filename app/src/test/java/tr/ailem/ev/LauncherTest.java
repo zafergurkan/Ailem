@@ -93,7 +93,7 @@ public class LauncherTest {
         tap(m,i==1?"Diğerleri →":"İleri →");advance(710);
         find(m,"Kişi"+2*i);find(m,"Kişi"+(2*i+1));
     }
-    tap(m,"Başa dön");find(m,"Kişi0");advance(710);
+    tap(m,"Ana sayfa");find(m,"Kişi0");advance(710);
     for(Directory.Page item:m.store.pages(true)) {
         int id=m.store.add(1);m.store.move(item.base+1,(id-1)*8);
         m.store.resize(item,1);
@@ -126,7 +126,7 @@ public class LauncherTest {
     tap(m,"İleri →");find(m,"Kişi9");advance(700);
     tap(m,"Kişi9");advance(1600);tap(m,"Vazgeç");advance(4000);
     assertNull(Shadows.shadowOf(m).getNextStartedActivity());
-    tap(m,"Başa dön");advance(700);
+    tap(m,"Ana sayfa");advance(700);
     tap(m,"Kişi2");advance(900);ctl.pause();advance(3600);assertNull(Shadows.shadowOf(m).getNextStartedActivity());
     ctl.resume();ctl.windowFocusChanged(true);
     tap(m,"Kişi0");advance(2900);assertNull(Shadows.shadowOf(m).getNextStartedActivity());advance(200);
@@ -191,7 +191,7 @@ public class LauncherTest {
     find(m,"1 / 4");find(m,"İsim5");assertNull(lookup(m.root,"İsim6"));
     tap(m,"Diğerleri →");advance(720);find(m,"İsim9");assertNull(lookup(m.root,"İsim10"));
     tap(m,"İleri →");advance(720);find(m,"İsim17");find(m,"İsim10");
-    tap(m,"İleri →");advance(720);find(m,"Son");tap(m,"Başa dön");find(m,"İsim0");
+    tap(m,"İleri →");advance(720);find(m,"Son");tap(m,"Ana sayfa");find(m,"İsim0");
     ctl.pause().stop().destroy();
  }
  @Test public void oldTenPeople(){
@@ -365,7 +365,7 @@ public class LauncherTest {
     assertEquals("Pelin",db.members(5,0,8)[0].name);assertEquals(8,db.favorites(true)[0].slot);
     db.saveCircle(5,"Pelin’in ailesi");db.removeCircle(6);assertEquals(13,db.circles(true).length);
     var ctl=Robolectric.buildActivity(MainActivity.class).setup();MainActivity m=ctl.get();
-    tap(m,"Diğer gruplar ›");advance(710);tap(m,"İleri →");advance(710);
+    tap(m,"Diğer gruplar");advance(710);tap(m,"İleri →");advance(710);
     tap(m,"Aile 11");find(m,"Pelin");advance(710);tap(m,"Ana sayfa");find(m,"Pelin’in ailesi");
     ctl.pause().stop().destroy();db.delete(8);assertTrue(db.selected(5).isEmpty());assertNull(db.favorites(true)[0]);db.close();
  }
@@ -387,6 +387,29 @@ public class LauncherTest {
         assertEquals("Torunun A22 aranıyor.",Speech.calling(d.get(22)));
     }
  }
+ @Test public void displayProfilesKeepManualGroupSizes(){
+    var app=RuntimeEnvironment.getApplication();
+    var prefs=DisplayProfile.settings(app);
+    assertEquals(8,MainActivity.groupSize(app,3));
+    prefs.edit().putInt("groupSize.3",8).apply();
+    DisplayProfile.XL.apply(app);
+    assertEquals(8,MainActivity.groupSize(app,3));
+    assertEquals(4,MainActivity.groupSize(app,1));
+    assertEquals(3,DisplayProfile.strength(app));
+    assertTrue(Speech.enabled(app));
+    prefs.edit().putInt("feedback",0).remove("groupSize.3").apply();
+    assertEquals(0,DisplayProfile.strength(app));
+    assertEquals(4,MainActivity.groupSize(app,3));
+    DisplayProfile.LARGE.apply(app);
+    assertEquals(6,MainActivity.groupSize(app,3));
+    assertEquals(2,DisplayProfile.strength(app));
+ }
+ @Test public void namesRetainTurkishLetters(){
+    assertEquals("Bilal",DisplayProfile.displayName("BİLAL"));
+    assertEquals("Ömer Faruk",DisplayProfile.displayName("ÖMER FARUK"));
+    assertEquals("Işıl",DisplayProfile.displayName("IŞIL"));
+    assertEquals("Ayşe Meva",DisplayProfile.displayName("Ayşe Meva"));
+ }
  @Test public void groupPagingUsesSelectedSize(){
     var app=RuntimeEnvironment.getApplication();
     var prefs=app.getSharedPreferences("display",0);
@@ -395,7 +418,7 @@ public class LauncherTest {
     m.store.resize(m.store.pages(false)[0],8);m.store.add(8);m.store.add(2);
     for(int i=0;i<17;i++)m.store.save(new Directory.Person(i,"Üye"+i,tel,null,0,.5f,.5f,Family.GRANDCHILD));
     ctl.pause().resume();tap(m,"Torunlarım");advance(710);
-    find(m,"Üye7");assertNull(lookup(m.root,"Üye8"));
+    find(m,"Üye7");assertNull(lookup(m.root,"Üye8"));assertNull(lookup(m.root,"Torunum"));
     tap(m,"İleri →");advance(710);find(m,"Üye8");find(m,"Üye15");assertNull(lookup(m.root,"Üye7"));
     tap(m,"İleri →");advance(710);find(m,"Üye16");assertNull(lookup(m.root,"İleri →"));
     tap(m,"← Geri");advance(710);find(m,"Üye8");tap(m,"Ana sayfa");find(m,"Ailem");
@@ -427,6 +450,12 @@ public class LauncherTest {
     d=ShadowAlertDialog.getLatestAlertDialog();
     d.getListView().performItemClick(null,3,3);advance(120);
     assertEquals(6,MainActivity.groupSize(a,5));assertEquals(8,MainActivity.groupSize(a,3));
+    tap(a,"Komşularım  ·  1 kişi  ›");
+    Shadows.shadowOf(ShadowAlertDialog.getLatestAlertDialog()).clickOnItem(2);advance(120);
+    d=ShadowAlertDialog.getLatestAlertDialog();
+    int last=Directory.SIZES.length;
+    d.getListView().performItemClick(null,last,last);advance(120);
+    assertFalse(DisplayProfile.settings(a).contains("groupSize.5"));assertEquals(8,MainActivity.groupSize(a,5));
     tap(a,"Bitti");tap(a,"Sayfalı");assertFalse(MainActivity.grouped(a));
     ctl.pause().stop().destroy();
  }

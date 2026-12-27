@@ -2,9 +2,9 @@
 
 **Ailem, yaşlıların Android telefonlarında ailelerini ve arkadaşlarını kolayca arayabilmeleri için geliştirilmiş Türkçe bir ana ekran ve telefon uygulamasıdır.** Aramak istediğiniz kişinin fotoğrafına ya da kalın harflerle yazılmış adına dokunmanız yeterli. Rehberde arama yapmanız veya ekranı kaydırmanız gerekmez.
 
-**[Ailem 1.9 APK’yı indir](https://github.com/zafergurkan/Ailem/raw/main/Ailem-1.9.apk)** · Android 6.0 ve üzeri
+**[Ailem 2.0 APK’yı indir](https://github.com/zafergurkan/Ailem/raw/main/Ailem-2.0.apk)** · Android 6.0 ve üzeri
 
-İndirdiğiniz `Ailem-1.9.apk` dosyasını açın. Önceki sürüm kuruluysa **Güncelle** seçeneğine dokunun. Kayıtlı kişileri ve ayarları korumak için önceki sürümü kaldırmayın.
+İndirdiğiniz `Ailem-2.0.apk` dosyasını açın. Önceki sürüm kuruluysa **Güncelle** seçeneğine dokunun. Kayıtlı kişileri ve ayarları korumak için önceki sürümü kaldırmayın.
 
 ## Yönetici paneli nasıl açılır?
 
@@ -23,13 +23,31 @@ Bir grubun içindeyseniz alttaki sarı **Ana sayfa** düğmesiyle geri dönün. 
 - **Beş hatalı girişten** sonra 30 saniye bekleyin. Uygulama içinde unutulan PIN’i kurtarma seçeneği yoktur. PIN’i güvenli bir yerde saklayın. Uygulama verilerini temizlemek kayıtlı kişileri ve ayarları da siler.
 - İşiniz bitince **Aile ekranına dön** düğmesine dokunun. Günlük aramalar için PIN gerekmez.
 
+## Görme profili seçme
+
+**Yönetici paneli → Görme profili** bölümünde bir profil seçip **Bitti** düğmesine dokunun. Yazı büyüklüğü, kart aralıkları ve grupların sayfa başına kişi sayısı birlikte değişir. Uzun adlar kartın genişliğine göre küçülebilir. Tanıdık, kısa bir ad kullanmak okumayı kolaylaştırır.
+
+| Profil | Bir grup sayfasında en fazla | Dokunma titreşimi |
+| --- | --- | --- |
+| Standart | 8 kişi | Hafif |
+| Büyük | 6 kişi | Orta |
+| Çok büyük | 4 kişi | Belirgin |
+
+**Büyük** ve **Çok büyük** profilleri sesli yönlendirmeyi açar. Aynı ekrandan sesi ve titreşimi ayrı ayrı kapatabilirsiniz. Titreşimin hissedilmesi telefon modeline ve Android ayarlarına bağlıdır.
+
+Önceden belirlediğiniz grup kapasiteleri, favorilerin konumları ve sayfalı görünümdeki ekran düzenleri korunur. Örneğin Torunlarım grubunda 8 kişiyi elle seçtiyseniz **Çok büyük** profilinde de 8 kişi görünür. Grubun seçilen profile uyması için **Favoriler ve gruplar → Torunlarım → Sayfa başına kişi sayısı → Profile göre** yolunu izleyin.
+
+| Görme profili | Aramayı iptal etme |
+| --- | --- |
+| <img src="docs/gorme-profili.png" width="250" alt="Standart, Büyük ve Çok büyük profil seçenekleri"> | <img src="docs/geri-sayim.png" width="250" alt="Arama öncesi geri sayım ve kırmızı Vazgeç düğmesi"> |
+
 ## İlk kişiyi ekleme
 
 1. Yönetici panelinde **Arama izni ver** düğmesine dokunup telefon iznini onaylayın.
 2. **Ekranlar** bölümünde **1. ekran** seçeneğini açın. Boş konumlardan birinde **+ Ekle** düğmesine dokunun.
 3. **Rehberden seç** ile kişinin aranacak numarasını seçin veya adı ve telefon numarasını elle girin.
 4. Kullanıcının tanıdığı kısa bir ad yazın. Yakınlığını seçin. Listede yoksa **Diğer aile bağları → Kendin yaz** yolunu kullanın.
-5. İsterseniz **Fotoğraf seç → Yakınlaştır** ile yüzü ortalayın. **Kaydet** düğmesine dokunun. Fotoğraf yoksa ad daha büyük gösterilir.
+5. İsterseniz **Fotoğraf seç → Yakınlaştır** ile yüzü ortalayın. Alttaki kart önizlemesinden yüzün görünüşünü kontrol edin. **Kaydet** düğmesine dokunun. Fotoğraf yoksa ad daha büyük gösterilir.
 6. **Bitti → Aile ekranına dön** yoluyla ana sayfaya dönün. Önce kişi kartına, ardından geri sayım sırasında **Vazgeç** düğmesine dokunarak uygulamayı tanıtın.
 
 ## Günlük kullanım
@@ -37,6 +55,8 @@ Bir grubun içindeyseniz alttaki sarı **Ana sayfa** düğmesiyle geri dönün. 
 | Ana sayfa | Grup görünümü |
 | --- | --- |
 | <img src="docs/ana-sayfa.png" width="265" alt="Sol üstte Ailem başlığı, altında dört favori ve dört grup"> | <img src="docs/grup.png" width="265" alt="Torunlarım grubundaki sekiz kişi ve büyük sarı Ana sayfa düğmesi"> |
+
+Ahize simgeli renkli kartlar kişileri gösterir. İnsan ve ok simgeli lacivert düğmeler grupları açar. Torunlarım grubunda her kartta “Torunum” yazısı tekrarlanmaz. Tamamı büyük harfli adlar kartta normal yazımla gösterilir. Kayıtlı adlar değişmez.
 
 Görseller temsilidir. Uygulama örnek kişilerle gelmez.
 
@@ -62,7 +82,7 @@ Ana ekran son dokunuştan bir dakika sonra kararır. Tekrar aydınlatmak için b
 
 **Çocuklarım**, **Gelin ve damat**, **Torunlarım** ve **Diğerleri** grupları yakınlık bilgisine göre otomatik oluşur. Hazır grupların adları değiştirilebilir. Boş gruplar gizlenir. Dörtten fazla dolu grup varsa **Diğer gruplar** düğmesi görünür.
 
-**Grupta kaç kişi görünsün?** Her grupta varsayılan olarak bir sayfada en fazla **8 kişi** gösterilir. Örneğin sekiz torun, iki sütun ve dört sıra hâlinde tek ekrana sığar. Altta yalnızca **Ana sayfa** düğmesi kalır. Daha fazla kişi varsa **İleri** ve **Geri** düğmeleri gerektiğinde aynı satırda görünür.
+**Grupta kaç kişi görünsün?** Standart profilde bir grup sayfasında en fazla **8 kişi** gösterilir. Örneğin sekiz torun, iki sütun ve dört sıra hâlinde tek ekrana sığar. Altta yalnızca **Ana sayfa** düğmesi kalır. Daha fazla kişi varsa **İleri** ve **Geri** düğmeleri gerektiğinde aynı satırda görünür.
 
 Bir grup için ayrı bir sayı seçmek isterseniz **Yönetici paneli → Favoriler ve gruplar → Torunlarım → Sayfa başına kişi sayısı** yolunu izleyin. 1, 2, 4, 6 veya 8 kişi seçebilirsiniz. Bu ayar grubun üyelerini değiştirmez.
 
@@ -72,7 +92,7 @@ Bir grup için ayrı bir sayı seçmek isterseniz **Yönetici paneli → Favoril
 
 Önce Ailem’i varsayılan telefon uygulaması olarak seçin. **Yönetici paneli → Arama düğmeleri** bölümünde üç seçenek bulunur.
 
-- **Kolay kullanım** ilk kurulumda ve 1.8’den güncellemede seçilidir. Aramayı tek dokunuşla açıp bitirebilirsiniz. Reddetmek için bir saniye basılı tutun.
+- **Kolay kullanım** ilk kurulumda seçilidir. Aramayı tek dokunuşla açıp bitirebilirsiniz. Reddetmek için bir saniye basılı tutun.
 - **Korumalı kullanım** görüşme ekranındaki düğmeler için 1,5 saniye basılı tutmayı gerektirir.
 - **Özel kullanım** her işlem için tek dokunuş, 1 saniye veya 1,5 saniye seçmenizi sağlar.
 
@@ -100,7 +120,7 @@ Seçilen kişinin adı, numarası ve varsa fotoğrafı uygulamanın yerel verita
 
 ## Geliştirme
 
-Sürüm 1.9, Android 6.0 ve üzeri için hazırlanmıştır. Paket kimliği `tr.ailem.ev`, sürüm kodu 10, minimum API 23, hedef ve derleme API'si 35'tir.
+Sürüm 2.0, Android 6.0 ve üzeri için hazırlanmıştır. Paket kimliği `tr.ailem.ev`, sürüm kodu 11, minimum API 23, hedef ve derleme API'si 35'tir.
 
 ### Android Studio ve Gradle
 
@@ -131,6 +151,7 @@ Dağıtım için Android Studio'nun imzalı APK sihirbazını veya SDK içindeki
 
 ## Kod ve veri
 
+- `DisplayProfile.java` görme profillerini ve dokunma ayarlarını, `Symbol.java` simgeleri tanımlar.
 - `MainActivity.java` favorileri, grupları, sayfaları ve zamanlayıcıları yönetir.
 - `AdminActivity.java` PIN, kişi, ekran ve grup işlemlerini içerir.
 - `Directory.java` SQLite şemasını ve eski sürümlerden geçişleri yönetir. Şema sürümü 6'dır. Grup üyeliği kişi taşındığında güncellenir.

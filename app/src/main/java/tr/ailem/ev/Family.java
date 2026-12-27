@@ -1,17 +1,17 @@
 package tr.ailem.ev;
 
-// Stable keys preserve the original groups and their colors across updates.
+// Stable keys preserve the original groups across updates.
 final class Family {
-    static final Family SON=new Family("son","Oğlum",0xff00469e,0xffffffff);
-    static final Family DAUGHTER=new Family("daughter","Kızım",0xff642499,0xffffffff);
-    static final Family DAUGHTER_IN_LAW=new Family("bride","Gelinim",0xffffabd6,0xff090612);
-    static final Family SON_IN_LAW=new Family("son_in_law","Damadım",0xff005c51,0xffffffff);
-    static final Family GRANDCHILD=new Family("grandchild","Torunum",0xffffa137,0xff120b03);
-    static final Family OTHER=new Family("other","Diğer",0xff3d4651,0xffffffff);
+    static final Family SON=new Family("son","Oğlum",0xff124485,0xffffffff);
+    static final Family DAUGHTER=new Family("daughter","Kızım",0xff572882,0xffffffff);
+    static final Family DAUGHTER_IN_LAW=new Family("bride","Gelinim",0xffffbada,0xff090612);
+    static final Family SON_IN_LAW=new Family("son_in_law","Damadım",0xff743f2b,0xffffffff);
+    static final Family GRANDCHILD=new Family("grandchild","Torunum",0xffffb865,0xff120b03);
+    static final Family OTHER=new Family("other","Diğer",0xffe1e7ef,0xff0d1929);
 
     static final Family[] MAIN={SON,DAUGHTER,DAUGHTER_IN_LAW,SON_IN_LAW,GRANDCHILD,OTHER};
-    private static final int CLOSE=0xffffdb67, SIBLINGS=0xff94e6ed, PARENTS=0xffd6c1ff,
-        KIN=0xff94ecb1, MARRIAGE=0xffffc693;
+    private static final int CLOSE=0xffd9cbfa, SIBLINGS=0xff94e6ed, PARENTS=0xffd6c1ff,
+        KIN=0xffb6dafa, MARRIAGE=0xffffc693;
     static final Family[] MORE={
         relative("spouse","Eşim",CLOSE),
         relative("mother","Annem",PARENTS),relative("father","Babam",PARENTS),

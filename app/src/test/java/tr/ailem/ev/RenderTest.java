@@ -115,6 +115,9 @@ public class RenderTest{
     android.widget.SeekBar slider=(android.widget.SeekBar)locate(v,android.widget.SeekBar.class);
     Assert.assertNotNull(slider);
     slider.setProgress(150);
+    Portrait editor=(Portrait)locate(v,Portrait.class);
+    Assert.assertNotNull(editor.preview);
+    Assert.assertEquals(2.5f,editor.preview.zoom,.01f);
     dlg.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
     LauncherTest.advance(500);
 
@@ -155,12 +158,31 @@ public class RenderTest{
         m.store.save(new Directory.Person(i,names[i],LauncherTest.tel,i<4?pics[i]:null,0,.5f,.5f,f));
     }
     ctl.pause().resume();draw(m.root,"home17");LauncherTest.tap(m,"Torunlarım");draw(m.root,"grand17");
+    Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.CALL_PHONE);
+    LauncherTest.advance(710);LauncherTest.tap(m,"Zafer");draw(m.root,"count20");LauncherTest.tap(m,"Vazgeç");
     ctl.pause().stop().destroy();
     var ac=Robolectric.buildActivity(AdminActivity.class).setup();AdminActivity a=ac.get();
     ((android.widget.EditText)LauncherTest.find(a,"Yönetici PIN’i")).setText("8652");
     ((android.widget.EditText)LauncherTest.find(a,"PIN’i tekrar girin")).setText("8652");
     LauncherTest.tap(a,"PIN’i kaydet");LauncherTest.waitFor(a,"Favoriler ve gruplar");
     draw(a.root,"panel17");LauncherTest.tap(a,"Favoriler ve gruplar");draw(a.root,"admin17");ac.pause().stop().destroy();
+ }
+ @Test @Config(qualifiers="w320dp-h480dp-port-mdpi")
+ public void smallProfileHome()throws Exception{
+    var app=RuntimeEnvironment.getApplication();
+    DisplayProfile.settings(app).edit().putBoolean("grouped",true).commit();
+    DisplayProfile.XL.apply(app);
+    var ctl=Robolectric.buildActivity(MainActivity.class).setup();MainActivity m=ctl.get();
+    m.store.resize(m.store.pages(false)[0],4);
+    String[] names={"Mehmet","ÖMER FARUK","Zafer","Elif"};
+    Family[] relatives={Family.SON,Family.GRANDCHILD,Family.OTHER,Family.DAUGHTER_IN_LAW};
+    for(int i=0;i<4;i++)m.store.save(new Directory.Person(i,names[i],LauncherTest.tel,i==0?sample(269,166):null,0,.5f,.5f,relatives[i]));
+    ctl.pause().resume();render(m.root,"smallHome20",320,460);
+    for(String label:names)Assert.assertTrue(LauncherTest.find(m,DisplayProfile.displayName(label)).getHeight()>0);
+    Assert.assertEquals(names[1],m.store.get(1).name);
+    Assert.assertTrue(((android.widget.TextView)LauncherTest.find(m,"Mehmet")).getTextSize()>=22);
+    Assert.assertTrue(((android.widget.TextView)LauncherTest.find(m,"Oğlum")).getTextSize()>=14);
+    ctl.pause().stop().destroy();
  }
  @Test public void eightInGroup()throws Exception{
     var app=RuntimeEnvironment.getApplication();
@@ -203,6 +225,13 @@ public class RenderTest{
     ((android.widget.EditText)LauncherTest.find(panel,"Yönetici PIN’i")).setText("8652");
     ((android.widget.EditText)LauncherTest.find(panel,"PIN’i tekrar girin")).setText("8652");
     LauncherTest.tap(panel,"PIN’i kaydet");LauncherTest.waitFor(panel,"Arama düğmeleri");
+    LauncherTest.tap(panel,"Görme profili");draw(panel.root,"vision20");
+    LauncherTest.tap(panel,"Büyük  ·  6 kişi");Assert.assertEquals(6,MainActivity.groupSize(panel,3));
+    LauncherTest.tap(panel,"Titreşim • Orta");
+    AlertDialog feedback=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+    feedback.getListView().performItemClick(null,0,0);LauncherTest.advance(100);
+    Assert.assertEquals(0,DisplayProfile.strength(panel));
+    LauncherTest.tap(panel,"Bitti");
     LauncherTest.tap(panel,"Arama düğmeleri");draw(panel.root,"options19");
     LauncherTest.tap(panel,"Korumalı kullanım");Assert.assertTrue(CallControl.extras(panel));
     LauncherTest.tap(panel,"Özel kullanım");LauncherTest.tap(panel,"Kapat • Tek dokunuş");
